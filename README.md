@@ -1,8 +1,10 @@
 # Sistem Informasi Rental Mobil Berbasis Web
 
 Project Ujian Akhir Semester (UAS) **Pemrograman Java Web dan Enterprise**.
-Aplikasi web untuk mengelola penyewaan mobil: data mobil, pelanggan, karyawan,
-transaksi penyewaan, dan transaksi pengembalian mobil.
+
+Aplikasi web untuk mengelola penyewaan mobil, mulai dari data mobil, pelanggan, karyawan, transaksi penyewaan, hingga transaksi pengembalian mobil.
+
+## Informasi Project
 
 | Item | Keterangan |
 |---|---|
@@ -12,18 +14,27 @@ transaksi penyewaan, dan transaksi pengembalian mobil.
 | Package utama | `com.rentalmobil` |
 | Database | `db_rental_mobil` (MySQL) |
 | Java | 21 |
-| Spring Boot | 3.5.16 (Spring Framework 6.2, Hibernate 6.6) |
-| Frontend | Thymeleaf + Bootstrap 5.3.3 + Bootstrap Icons 1.11.3 (offline / webjars) |
+| Spring Boot | 3.5.16 |
+| Frontend | Thymeleaf + Bootstrap 5.3.3 + Bootstrap Icons 1.11.3 |
 | Integrasi | `RestTemplate` (GET, POST, PUT, DELETE) |
+| Port aplikasi | `8081` |
 
-> **Prinsip arsitektur:** Frontend **tidak pernah** mengakses database langsung.
-> Semua data diambil dan dikirim melalui REST API backend menggunakan `RestTemplate`.
+> **Prinsip arsitektur:** Frontend tidak pernah mengakses database secara langsung. Semua data diambil dan dikirim melalui REST API backend menggunakan `RestTemplate`.
 
-```
-Thymeleaf  ->  Frontend Controller  ->  RestTemplate  ->  Backend REST Controller
-                                                              ->  Service
-                                                              ->  Repository (Spring Data JPA)
-                                                              ->  MySQL (db_rental_mobil)
+```text
+Thymeleaf
+    ↓
+Frontend Controller
+    ↓
+RestTemplate
+    ↓
+Backend REST Controller
+    ↓
+Service
+    ↓
+Repository (Spring Data JPA)
+    ↓
+MySQL (db_rental_mobil)
 ```
 
 ---
@@ -40,7 +51,7 @@ Thymeleaf  ->  Frontend Controller  ->  RestTemplate  ->  Backend REST Controlle
 8. [Alur Integrasi RestTemplate](#8-alur-integrasi-resttemplate)
 9. [Aturan Bisnis Transaksi](#9-aturan-bisnis-transaksi)
 10. [Daftar Endpoint dan Pengujian Postman](#10-daftar-endpoint-dan-pengujian-postman)
-11. [Penjelasan Kode untuk Persiapan Tanya Jawab Dosen](#11-penjelasan-kode-untuk-persiapan-tanya-jawab-dosen)
+11. [Persiapan Tanya Jawab Dosen](#11-penjelasan-kode-untuk-persiapan-tanya-jawab-dosen)
 12. [Troubleshooting](#12-troubleshooting)
 13. [Checklist Kesesuaian UAS](#13-checklist-kesesuaian-uas)
 
@@ -48,46 +59,77 @@ Thymeleaf  ->  Frontend Controller  ->  RestTemplate  ->  Backend REST Controlle
 
 ## 1. Fitur Aplikasi
 
-- **Dashboard** berisi ringkasan: total mobil, mobil tersedia, mobil disewa,
-  mobil perawatan, total pelanggan, total penyewaan, total pengembalian, total
-  pendapatan, dan 5 transaksi penyewaan terbaru.
-- **Master data (CRUD lengkap):**
-  - Data Mobil (`namaMobil`, `nomorPolisi` unik, `merk`, `tahun`, `hargaSewa`, `status`)
-  - Data Pelanggan (`namaPelanggan`, `alamat`, `noTelepon`)
-  - Data Karyawan (`namaKaryawan`, `jabatan`, `noTelepon`)
-- **Transaksi:**
-  - Data Penyewaan: pilih mobil/pelanggan/karyawan lewat **dropdown** (bukan input ID manual),
-    nomor penyewaan otomatis, total harga otomatis, status mobil berubah menjadi **Disewa**.
-  - Data Pengembalian: pilih penyewaan yang belum kembali lewat dropdown, nomor otomatis,
-    kondisi mobil menentukan status mobil (**Tersedia** atau **Perawatan**).
-  - Halaman **detail penyewaan** menampilkan relasi dan status pengembalian.
-- **REST API** untuk kelima tabel + dashboard dengan validasi, status HTTP yang tepat,
-  dan format error JSON yang konsisten.
-- **Frontend** responsif (sidebar + topbar + tabel + form + modal konfirmasi hapus +
-  notifikasi sukses/gagal + validasi form di sisi klien dan server).
-- **Data contoh (seed)** otomatis dibuat saat pertama kali dijalankan agar siap didemokan.
+### Dashboard
+Menampilkan ringkasan informasi aplikasi, meliputi:
+- Total mobil.
+- Jumlah mobil tersedia.
+- Jumlah mobil disewa.
+- Jumlah mobil dalam perawatan.
+- Total pelanggan.
+- Total penyewaan.
+- Total pengembalian.
+- Total pendapatan.
+- Lima transaksi penyewaan terbaru.
+
+### Master Data (CRUD Lengkap)
+
+- **Data Mobil:** nama mobil, nomor polisi unik, merek, tahun, harga sewa, dan status.
+- **Data Pelanggan:** nama pelanggan, alamat, dan nomor telepon.
+- **Data Karyawan:** nama karyawan, jabatan, dan nomor telepon.
+
+### Transaksi
+
+- **Penyewaan Mobil**
+  - Memilih mobil, pelanggan, dan karyawan melalui dropdown.
+  - Nomor penyewaan dibuat otomatis.
+  - Total harga dihitung otomatis.
+  - Status mobil berubah menjadi `DISEWA` setelah transaksi berhasil.
+
+- **Pengembalian Mobil**
+  - Memilih transaksi penyewaan yang belum dikembalikan melalui dropdown.
+  - Nomor pengembalian dibuat otomatis.
+  - Kondisi mobil menentukan status mobil setelah dikembalikan, yaitu `TERSEDIA` atau `PERAWATAN`.
+
+- **Detail Penyewaan**
+  - Menampilkan informasi transaksi, relasi data, dan status pengembalian.
+
+### REST API
+Menyediakan REST API untuk lima tabel utama dan dashboard, dilengkapi validasi input, HTTP status yang sesuai, serta format error JSON yang konsisten.
+
+### Frontend
+- Tampilan responsif.
+- Sidebar dan topbar.
+- Tabel data.
+- Form tambah dan edit.
+- Modal konfirmasi hapus.
+- Notifikasi sukses dan gagal.
+- Validasi form di sisi klien dan server.
+
+### Data Contoh (Seed)
+Data contoh dibuat otomatis saat aplikasi pertama kali dijalankan apabila tabel mobil masih kosong, sehingga aplikasi siap digunakan untuk demonstrasi.
 
 ---
 
 ## 2. Struktur Project
 
-```
+```text
 rental-mobil
 ├── pom.xml
-├── mvnw / mvnw.cmd
+├── mvnw
+├── mvnw.cmd
 ├── README.md
 ├── database/
-│   └── schema.sql                       <- DDL database untuk dokumentasi/backup
+│   └── schema.sql
 ├── docs/
-│   ├── ERD.md                           <- ERD + penjelasan relasi tabel
-│   └── POSTMAN.md                       <- Daftar endpoint + contoh request/response
+│   ├── ERD.md
+│   └── POSTMAN.md
 ├── postman/
 │   └── Rental_Mobil_API.postman_collection.json
-└── src
-    ├── main
-    │   ├── java/com/rentalmobil
+└── src/
+    ├── main/
+    │   ├── java/com/rentalmobil/
     │   │   ├── RentalMobilApplication.java
-    │   │   ├── backend                          <- BACKEND (REST API)
+    │   │   ├── backend/
     │   │   │   ├── config/
     │   │   │   │   └── DataInitializer.java
     │   │   │   ├── controller/
@@ -100,19 +142,24 @@ rental-mobil
     │   │   │   ├── dto/
     │   │   │   │   ├── ApiError.java
     │   │   │   │   ├── DashboardResponse.java
-    │   │   │   │   ├── MobilRequest.java / MobilResponse.java
-    │   │   │   │   ├── PelangganRequest.java / PelangganResponse.java
-    │   │   │   │   ├── KaryawanRequest.java / KaryawanResponse.java
-    │   │   │   │   ├── PenyewaanRequest.java / PenyewaanResponse.java
-    │   │   │   │   └── PengembalianRequest.java / PengembalianResponse.java
+    │   │   │   │   ├── MobilRequest.java
+    │   │   │   │   ├── MobilResponse.java
+    │   │   │   │   ├── PelangganRequest.java
+    │   │   │   │   ├── PelangganResponse.java
+    │   │   │   │   ├── KaryawanRequest.java
+    │   │   │   │   ├── KaryawanResponse.java
+    │   │   │   │   ├── PenyewaanRequest.java
+    │   │   │   │   ├── PenyewaanResponse.java
+    │   │   │   │   ├── PengembalianRequest.java
+    │   │   │   │   └── PengembalianResponse.java
     │   │   │   ├── entity/
     │   │   │   │   ├── Mobil.java
     │   │   │   │   ├── Pelanggan.java
     │   │   │   │   ├── Karyawan.java
     │   │   │   │   ├── Penyewaan.java
     │   │   │   │   ├── Pengembalian.java
-    │   │   │   │   ├── StatusMobil.java         (enum TERSEDIA, DISEWA, PERAWATAN)
-    │   │   │   │   └── KondisiMobil.java        (enum BAIK, RUSAK_RINGAN, RUSAK_BERAT)
+    │   │   │   │   ├── StatusMobil.java
+    │   │   │   │   └── KondisiMobil.java
     │   │   │   ├── exception/
     │   │   │   │   ├── ResourceNotFoundException.java
     │   │   │   │   ├── BusinessException.java
@@ -130,8 +177,8 @@ rental-mobil
     │   │   │       ├── PenyewaanService.java
     │   │   │       ├── PengembalianService.java
     │   │   │       └── DashboardService.java
-    │   │   └── frontend                         <- FRONTEND (Thymeleaf + RestTemplate)
-    │   │       ├── client/                      <- pembungkus RestTemplate per resource
+    │   │   └── frontend/
+    │   │       ├── client/
     │   │       │   ├── ApiClientException.java
     │   │       │   ├── ApiErrorParser.java
     │   │       │   ├── DashboardApiClient.java
@@ -142,34 +189,47 @@ rental-mobil
     │   │       │   └── PengembalianApiClient.java
     │   │       ├── config/
     │   │       │   └── RestTemplateConfig.java
-    │   │       ├── dto/                         <- form object + validasi form
+    │   │       ├── dto/
     │   │       │   ├── MobilForm.java
     │   │       │   ├── PelangganForm.java
     │   │       │   ├── KaryawanForm.java
     │   │       │   ├── PenyewaanForm.java
     │   │       │   └── PengembalianForm.java
-    │   │       └── web/                         <- halaman controller (Model + view)
+    │   │       └── web/
     │   │           ├── DashboardWebController.java
     │   │           ├── MobilWebController.java
     │   │           ├── PelangganWebController.java
     │   │           ├── KaryawanWebController.java
     │   │           ├── PenyewaanWebController.java
     │   │           └── PengembalianWebController.java
-    │   └── resources
+    │   └── resources/
     │       ├── application.properties
-    │       ├── messages.properties              <- pesan error tipe data form
+    │       ├── messages.properties
     │       ├── static/
     │       │   ├── css/app.css
     │       │   └── js/app.js
     │       └── templates/
-    │           ├── layout/base.html             <- fragment layout (head, sidebar, topbar, alert, modal)
+    │           ├── layout/base.html
     │           ├── dashboard.html
-    │           ├── mobil/{list,form}.html
-    │           ├── pelanggan/{list,form}.html
-    │           ├── karyawan/{list,form}.html
-    │           ├── penyewaan/{list,form,detail}.html
-    │           └── pengembalian/{list,form}.html
-    └── test/java/com/rentalmobil/RentalMobilApplicationTests.java
+    │           ├── mobil/
+    │           │   ├── list.html
+    │           │   └── form.html
+    │           ├── pelanggan/
+    │           │   ├── list.html
+    │           │   └── form.html
+    │           ├── karyawan/
+    │           │   ├── list.html
+    │           │   └── form.html
+    │           ├── penyewaan/
+    │           │   ├── list.html
+    │           │   ├── form.html
+    │           │   └── detail.html
+    │           └── pengembalian/
+    │               ├── list.html
+    │               └── form.html
+    └── test/
+        └── java/com/rentalmobil/
+            └── RentalMobilApplicationTests.java
 ```
 
 ---
@@ -178,70 +238,86 @@ rental-mobil
 
 ### 3.1 Prasyarat
 
-| Software | Versi yang dipakai | Keterangan |
+| Software | Versi yang digunakan | Keterangan |
 |---|---|---|
-| JDK | **Java 21** (Temurin) | `java -version` harus 21 |
-| Eclipse IDE | Eclipse IDE for Enterprise Java and Web Developers | untuk membuka project |
-| MySQL | 8.x / 9.x | berjalan di `localhost:3306` |
-| Maven | 3.9+ | sudah dibundel di Eclipse; bisa juga pakai `./mvnw` |
+| JDK | Java 21 (Temurin) | Java Development Kit |
+| Eclipse IDE | Eclipse IDE for Enterprise Java and Web Developers | Untuk membuka project |
+| MySQL | 8.x / 9.x | Database di localhost:3306 |
+| Maven | 3.9+ | Untuk menjalankan dan membangun project |
 
-### 3.2 Siapkan Database MySQL
+### 3.2 Menyiapkan Database MySQL
 
-Aplikasi memakai database `db_rental_mobil`. Database **dibuat otomatis**
-(`createDatabaseIfNotExist=true`) dan tabel dibuat otomatis oleh Hibernate
-(`spring.jpa.hibernate.ddl-auto=update`) saat aplikasi pertama kali start.
+Aplikasi menggunakan database `db_rental_mobil`.
 
-Jika ingin membuat manual:
+Database dapat dibuat otomatis melalui konfigurasi `createDatabaseIfNotExist=true`, sedangkan tabel dibuat oleh Hibernate melalui konfigurasi:
+
+```properties
+spring.jpa.hibernate.ddl-auto=update
+```
+
+Jika ingin membuat database secara manual, jalankan:
 
 ```bash
 mysql -u root -p < database/schema.sql
 ```
 
-Sesuaikan username & password MySQL pada file
-`src/main/resources/application.properties`:
+Sesuaikan konfigurasi database pada file:
+
+`src/main/resources/application.properties`
+
+Contoh konfigurasi:
 
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/db_rental_mobil?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Jakarta
 spring.datasource.username=root
-spring.datasource.password=REDACTED<=
+spring.datasource.password=YOUR_MYSQL_PASSWORD
 ```
 
-> Catatan: pada komputer ini password MySQL sudah diisi `REDACTED<=`.
-> Jika project dijalankan di komputer lain, ganti dengan password MySQL masing-masing.
+> **Penting:** Ganti `YOUR_MYSQL_PASSWORD` dengan password MySQL masing-masing. Jangan mengunggah password asli ke GitHub.
 
-### 3.3 Menjalankan di Eclipse IDE
+### 3.3 Menjalankan Melalui Eclipse IDE
 
-1. Buka Eclipse → **File → Import → Maven → Existing Maven Projects → Next**.
-2. Klik **Browse**, pilih folder `rental-mobil`, klik **Finish**.
-3. Tunggu Maven men-download dependency (lihat progress di pojok kanan bawah).
-4. Pastikan JDK 21 terpasang di Eclipse:
-   **Window → Preferences → Java → Installed JREs → Add → Standard VM** →
-   arahkan ke JDK 21 (`/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home`).
-5. Klik kanan project `rental-mobil` → **Maven → Update Project** (centang *Force Update*)
-   → **OK**. Pastikan *JRE System Library* di project memakai JavaSE-21.
-6. Klik kanan project → **Run As → Spring Boot App** (atau **Java Application** →
-   pilih main class `com.rentalmobil.RentalMobilApplication`).
-7. Tunggu log di Console:
-   ```
-   Started RentalMobilApplication in ... seconds
-   Data awal (seed) berhasil dibuat: ...
-   ```
+1. Buka Eclipse.
+2. Pilih **File → Import**.
+3. Pilih **Maven → Existing Maven Projects**, lalu klik **Next**.
+4. Klik **Browse**, pilih folder `rental-mobil`, lalu klik **Finish**.
+5. Tunggu Maven mengunduh seluruh dependency.
+6. Pastikan JDK 21 sudah terpasang melalui **Window → Preferences → Java → Installed JREs**.
+7. Klik kanan project `rental-mobil`.
+8. Pilih **Maven → Update Project** jika diperlukan.
+9. Klik kanan project, lalu pilih **Run As → Spring Boot App**.
+10. Tunggu sampai aplikasi berhasil dijalankan.
 
-### 3.4 Menjalankan dari Terminal
+Jika berhasil, Console akan menampilkan log seperti:
 
-> Di komputer ini perintah `mvn` bawaan Homebrew memakai JDK lain (27),
-> sehingga `JAVA_HOME` perlu diarahkan ke JDK 21 terlebih dahulu.
+```text
+Started RentalMobilApplication in ... seconds
+Data awal (seed) berhasil dibuat: ...
+```
+
+### 3.4 Menjalankan Melalui Terminal
+
+Pastikan Java 21 sudah digunakan oleh terminal.
+
+Pada macOS dengan Temurin 21:
 
 ```bash
-cd rental-mobil
+cd ~/rental-mobil
+
 export JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home
+
 mvn spring-boot:run
 ```
 
-Atau build lalu jalankan JAR:
+Jika ingin membangun project menjadi file JAR:
 
 ```bash
 mvn clean package -DskipTests
+```
+
+Kemudian jalankan:
+
+```bash
 java -jar target/rental-mobil-1.0.0.jar
 ```
 
@@ -249,37 +325,49 @@ java -jar target/rental-mobil-1.0.0.jar
 
 ## 4. Cara Mengakses Aplikasi
 
-Setelah aplikasi berjalan, buka browser:
+Setelah aplikasi berhasil dijalankan, buka browser dan akses alamat berikut.
 
 | Halaman | URL |
 |---|---|
-| Dashboard | http://localhost:8080/ |
-| Data Mobil | http://localhost:8080/mobil |
-| Tambah Mobil | http://localhost:8080/mobil/tambah |
-| Data Pelanggan | http://localhost:8080/pelanggan |
-| Data Karyawan | http://localhost:8080/karyawan |
-| Data Penyewaan | http://localhost:8080/penyewaan |
-| Tambah Penyewaan | http://localhost:8080/penyewaan/tambah |
-| Data Pengembalian | http://localhost:8080/pengembalian |
-| Catat Pengembalian | http://localhost:8080/pengembalian/tambah |
-| REST API (Postman) | http://localhost:8080/api/... |
+| Dashboard | http://localhost:8081/ |
+| Data Mobil | http://localhost:8081/mobil |
+| Tambah Mobil | http://localhost:8081/mobil/tambah |
+| Data Pelanggan | http://localhost:8081/pelanggan |
+| Data Karyawan | http://localhost:8081/karyawan |
+| Data Penyewaan | http://localhost:8081/penyewaan |
+| Tambah Penyewaan | http://localhost:8081/penyewaan/tambah |
+| Data Pengembalian | http://localhost:8081/pengembalian |
+| Catat Pengembalian | http://localhost:8081/pengembalian/tambah |
+| REST API | http://localhost:8081/api/... |
 
-**Data contoh yang otomatis dibuat saat pertama kali dijalankan:**
+### Data Contoh
 
-- 6 mobil (4 Tersedia, 1 Disewa: Honda HR-V, 1 Perawatan: Daihatsu Terios)
-- 4 pelanggan, 3 karyawan
-- 2 penyewaan (1 masih aktif/berjalan, 1 sudah dikembalikan)
-- 1 pengembalian (kondisi Baik)
+Data contoh yang otomatis dibuat saat pertama kali aplikasi dijalankan:
 
-Data seed hanya dibuat jika tabel `Mobil` masih kosong. Untuk mengulang dari nol,
-kosongkan database lalu jalankan ulang aplikasi.
+- 6 mobil:
+  - 4 mobil berstatus Tersedia.
+  - 1 mobil berstatus Disewa: Honda HR-V.
+  - 1 mobil berstatus Perawatan: Daihatsu Terios.
+- 4 pelanggan.
+- 3 karyawan.
+- 2 transaksi penyewaan:
+  - 1 transaksi masih aktif.
+  - 1 transaksi sudah dikembalikan.
+- 1 transaksi pengembalian dengan kondisi Baik.
+
+Data seed hanya dibuat jika tabel `Mobil` masih kosong.
+
+Untuk mengulang data dari awal, kosongkan database terlebih dahulu, kemudian jalankan kembali aplikasi.
 
 ---
 
 ## 5. Struktur Database dan ERD
 
-Database: **`db_rental_mobil`** — 3 tabel master + 2 tabel transaksi.
-Detail lengkap (diagram Mermaid + ASCII) ada di [`docs/ERD.md`](docs/ERD.md).
+Database yang digunakan adalah **`db_rental_mobil`**, dengan lima tabel utama yang terdiri dari tiga tabel master dan dua tabel transaksi.
+
+Detail diagram ERD tersedia pada file [`docs/ERD.md`](docs/ERD.md).
+
+### 5.1 Diagram ERD
 
 ```mermaid
 erDiagram
@@ -295,20 +383,23 @@ erDiagram
         varchar merk
         int tahun
         decimal hargaSewa
-        varchar status "TERSEDIA / DISEWA / PERAWATAN"
+        varchar status
     }
+
     Pelanggan {
         bigint idPelanggan PK
         varchar namaPelanggan
         varchar alamat
         varchar noTelepon
     }
+
     Karyawan {
         bigint idKaryawan PK
         varchar namaKaryawan
         varchar jabatan
         varchar noTelepon
     }
+
     Penyewaan {
         bigint idPenyewaan PK
         varchar nomorPenyewaan UK
@@ -319,140 +410,181 @@ erDiagram
         bigint idPelanggan FK
         bigint idKaryawan FK
     }
+
     Pengembalian {
         bigint idPengembalian PK
         varchar nomorPengembalian UK
         date tanggalKembali
-        varchar kondisiMobil "BAIK / RUSAK_RINGAN / RUSAK_BERAT"
+        varchar kondisiMobil
         bigint idPenyewaan FK, UK
     }
 ```
 
-**Relasi JPA/Hibernate:**
+### 5.2 Relasi Antar Tabel
 
-| Relasi | Anotasi | Arah |
+| Relasi | Anotasi | Keterangan |
 |---|---|---|
-| Penyewaan → Mobil | `@ManyToOne` | banyak penyewaan untuk 1 mobil |
-| Penyewaan → Pelanggan | `@ManyToOne` | banyak penyewaan untuk 1 pelanggan |
-| Penyewaan → Karyawan | `@ManyToOne` | banyak penyewaan untuk 1 karyawan |
-| Pengembalian → Penyewaan | `@OneToOne` + `unique = true` pada `idPenyewaan` | 1 penyewaan maksimal 1 pengembalian |
+| Penyewaan → Mobil | `@ManyToOne` | Banyak transaksi penyewaan dapat menggunakan satu mobil pada waktu berbeda. |
+| Penyewaan → Pelanggan | `@ManyToOne` | Satu pelanggan dapat memiliki banyak transaksi penyewaan. |
+| Penyewaan → Karyawan | `@ManyToOne` | Satu karyawan dapat melayani banyak transaksi penyewaan. |
+| Pengembalian → Penyewaan | `@OneToOne` | Satu transaksi penyewaan maksimal memiliki satu pengembalian. |
 
-**Pemetaan nama tabel/kolom:** konfigurasi
-`spring.jpa.hibernate.naming.physical-strategy=org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl`
-membuat nama tabel & kolom di MySQL sama persis dengan nama entity
-(`Mobil`, `idMobil`, `namaMobil`, `nomorPolisi`, ...) sesuai rancangan soal UAS.
+### 5.3 Pemetaan Nama Tabel dan Kolom
+
+Konfigurasi berikut digunakan agar nama tabel dan kolom pada MySQL sama dengan nama entity:
+
+```properties
+spring.jpa.hibernate.naming.physical-strategy=org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+```
+
+Dengan konfigurasi tersebut, nama tabel dan kolom mengikuti rancangan seperti `Mobil`, `idMobil`, `namaMobil`, dan `nomorPolisi`.
 
 ---
 
 ## 6. Fungsi Setiap Package
 
-### Backend — `com.rentalmobil.backend`
+### 6.1 Backend — `com.rentalmobil.backend`
 
 | Package | Fungsi |
 |---|---|
-| `entity` | Kelas yang dipetakan ke tabel database (JPA entity): `Mobil`, `Pelanggan`, `Karyawan`, `Penyewaan`, `Pengembalian`, enum `StatusMobil` & `KondisiMobil`. Mengatur kolom, primary key, unique, dan relasi antar tabel. |
-| `repository` | Interface turunan `JpaRepository` untuk operasi database (save, findAll, findById, delete, count) + query turunan seperti `existsByNomorPolisiIgnoreCase`, `findByStatusOrderByNamaMobilAsc`, `countByStatus`, `sumTotalHarga`. |
-| `service` | Business logic dan transaksi database (`@Transactional`). Validasi aturan bisnis (status mobil, tanggal, duplikat, nomor otomatis, total harga) dilakukan di sini. Service juga mengubah Entity ↔ DTO. |
-| `controller` | REST Controller (`@RestController`) yang mendefinisikan endpoint `/api/...`, menerima request JSON, memanggil service, dan mengembalikan response JSON dengan HTTP status yang sesuai. |
-| `dto` | Data Transfer Object: `*Request` (input API + anotasi validasi), `*Response` (output API, sudah diratakan agar tidak memicu lazy-loading / rekursi JSON), `ApiError` (format error standar), `DashboardResponse`. |
-| `exception` | `ResourceNotFoundException` (→ HTTP 404), `BusinessException` (→ HTTP 409), dan `GlobalExceptionHandler` (`@RestControllerAdvice`) yang mengubah exception menjadi response JSON `ApiError`. |
-| `config` | `DataInitializer` (`CommandLineRunner`) untuk mengisi data contoh saat database masih kosong. |
+| `entity` | Kelas yang dipetakan ke tabel database menggunakan JPA, seperti `Mobil`, `Pelanggan`, `Karyawan`, `Penyewaan`, dan `Pengembalian`. Mengatur kolom, primary key, unique, serta relasi antar tabel. |
+| `repository` | Interface turunan `JpaRepository` untuk operasi database seperti `save`, `findAll`, `findById`, `delete`, dan `count`, termasuk query turunan. |
+| `service` | Menangani business logic, transaksi database dengan `@Transactional`, validasi aturan bisnis, nomor otomatis, total harga, serta konversi Entity dan DTO. |
+| `controller` | REST Controller (`@RestController`) yang mendefinisikan endpoint `/api/...`, menerima request JSON, memanggil service, dan mengembalikan response JSON. |
+| `dto` | Data Transfer Object untuk input API (`Request`), output API (`Response`), format error (`ApiError`), dan data dashboard. |
+| `exception` | Menangani exception seperti `ResourceNotFoundException`, `BusinessException`, dan `GlobalExceptionHandler` untuk menghasilkan response error JSON. |
+| `config` | Berisi `DataInitializer` yang mengisi data contoh ketika database masih kosong. |
 
-### Frontend — `com.rentalmobil.frontend`
+### 6.2 Frontend — `com.rentalmobil.frontend`
 
 | Package | Fungsi |
 |---|---|
-| `config` | `RestTemplateConfig`: membuat bean `RestTemplate` dengan `rootUri` ke `http://localhost:${server.port}` serta timeout koneksi/baca. |
-| `client` | Pembungkus `RestTemplate` per resource (`MobilApiClient`, ..., `DashboardApiClient`). Berisi pemanggilan GET, POST, PUT, DELETE ke REST API backend dan mengubah error HTTP menjadi `ApiClientException` dengan pesan yang ramah (`ApiErrorParser`). |
-| `dto` | Form-backing object untuk halaman Thymeleaf (`MobilForm`, ..., `PengembalianForm`) berisi validasi `jakarta.validation`, konversi `from(response)` dan `toRequest()`. |
-| `web` | Controller halaman (`@Controller`): menerima request browser, memanggil `*ApiClient` (via `RestTemplate`), mengisi `Model`, mengembalikan nama template Thymeleaf, dan mengirim notifikasi flash (`success` / `error`). |
+| `config` | Berisi `RestTemplateConfig` untuk membuat bean `RestTemplate`, mengatur root URI, dan timeout koneksi serta pembacaan. |
+| `client` | Pembungkus `RestTemplate` untuk setiap resource, seperti `MobilApiClient`, `PelangganApiClient`, dan client lainnya. Menangani pemanggilan GET, POST, PUT, DELETE serta error API. |
+| `dto` | Form-backing object untuk halaman Thymeleaf, seperti `MobilForm`, `PelangganForm`, dan form lainnya. Berisi validasi dan konversi data. |
+| `web` | Controller halaman (`@Controller`) yang menerima request browser, memanggil API client, mengisi `Model`, dan mengembalikan halaman Thymeleaf. |
 
-### Resources
+### 6.3 Resources
 
 | Path | Fungsi |
 |---|---|
-| `templates/layout/base.html` | Fragment layout: `head`, `sidebar`, `topbar`, `alerts`, `deleteModal`, `scripts`. |
-| `templates/*` | Halaman Thymeleaf per fitur. |
-| `static/css/app.css` | Desain dashboard (sidebar gelap, kartu statistik, tabel, badge, form, responsif). |
-| `static/js/app.js` | Interaksi UI: toggle sidebar mobile, modal konfirmasi hapus, auto-dismiss notifikasi, estimasi total harga di form penyewaan. **Tidak mengambil data dari API.** |
-| `messages.properties` | Pesan validasi tipe data (misal tahun/harga bukan angka) dalam Bahasa Indonesia. |
+| `templates/layout/base.html` | Fragment layout yang berisi head, sidebar, topbar, alert, modal, dan scripts. |
+| `templates/` | Menyimpan halaman Thymeleaf untuk setiap fitur aplikasi. |
+| `static/css/app.css` | Mengatur desain dashboard, sidebar, kartu statistik, tabel, badge, form, dan tampilan responsif. |
+| `static/js/app.js` | Mengatur interaksi UI seperti toggle sidebar mobile, modal konfirmasi hapus, notifikasi, dan estimasi total harga. |
+| `messages.properties` | Menyimpan pesan validasi tipe data form dalam Bahasa Indonesia. |
 
 ---
 
 ## 7. Alur Kerja CRUD
 
-Contoh alur **Tambah Mobil** (pola yang sama untuk semua master data):
+CRUD merupakan singkatan dari **Create, Read, Update, dan Delete**.
 
-1. User membuka `GET /mobil/tambah` → `MobilWebController.formTambah()` mengirim
-   `MobilForm` kosong ke template `mobil/form.html`.
-2. User mengisi form dan klik **Simpan** → browser mengirim `POST /mobil/simpan`.
-3. `MobilWebController.simpan()` memvalidasi `MobilForm` dengan `@Valid`.
-   - Jika tidak valid → kembali ke form dengan pesan error per kolom (tanpa memanggil API).
-4. Jika valid → `form.toRequest()` diubah menjadi `MobilRequest`, lalu
-   `mobilApiClient.create(request)` memanggil `RestTemplate.postForObject("/api/mobil", ...)`.
-5. `MobilRestController.create()` menerima JSON, memvalidasi `@Valid MobilRequest`,
-   memanggil `MobilService.create()`.
-6. `MobilService` mengecek duplikat `nomorPolisi`, menyimpan entity lewat
-   `MobilRepository.save()` (Hibernate → MySQL), lalu mengembalikan `MobilResponse`.
-7. Backend membalas `201 Created` + JSON data mobil baru.
-8. `MobilWebController` menambahkan flash attribute `success`, lalu **redirect** ke
-   `GET /mobil` (pola *Post/Redirect/Get* agar refresh tidak mengirim data ganda).
-9. Halaman `/mobil` memanggil `mobilApiClient.findAll()` → `GET /api/mobil` →
-   ditampilkan di tabel beserta notifikasi sukses. Jika API menolak (misal nomor
-   polisi duplikat), pesan error dari `ApiError` ditampilkan di form.
+Contoh alur berikut menggunakan fitur Tambah Mobil. Pola yang sama digunakan pada master data lainnya.
 
-Alur **Edit**: `GET /mobil/edit/{id}` (ambil data via `GET /api/mobil/{id}`) →
-`POST /mobil/update` → `PUT /api/mobil/{id}` → redirect.
-Alur **Hapus**: tombol hapus membuka modal konfirmasi → form `POST /mobil/hapus/{id}`
-→ `DELETE /api/mobil/{id}` → redirect + notifikasi.
+### 7.1 Alur Tambah Mobil
 
-Ringkasan operasi per resource:
+1. User membuka `GET /mobil/tambah`.
+2. `MobilWebController.formTambah()` mengirim `MobilForm` kosong ke template `mobil/form.html`.
+3. User mengisi form dan menekan tombol **Simpan**.
+4. Browser mengirim request `POST /mobil/simpan`.
+5. `MobilWebController.simpan()` memvalidasi `MobilForm` menggunakan `@Valid`.
+6. Jika valid, `form.toRequest()` mengubah data menjadi `MobilRequest`.
+7. `mobilApiClient.create(request)` memanggil REST API menggunakan `RestTemplate.postForObject("/api/mobil", ...)`.
+8. `MobilRestController.create()` menerima JSON dan memanggil `MobilService.create()`.
+9. `MobilService` mengecek duplikasi nomor polisi dan menyimpan data melalui `MobilRepository.save()`.
+10. Backend mengembalikan response `201 Created` beserta JSON data mobil.
+11. Frontend menambahkan notifikasi sukses dan mengarahkan user kembali ke halaman `/mobil`.
+
+Jika validasi gagal atau nomor polisi sudah digunakan, pesan error akan ditampilkan pada form.
+
+### 7.2 Alur Edit Mobil
+
+```text
+GET /mobil/edit/{id}
+        ↓
+Mengambil data melalui GET /api/mobil/{id}
+        ↓
+User mengubah data
+        ↓
+POST /mobil/update
+        ↓
+PUT /api/mobil/{id}
+        ↓
+Redirect ke halaman daftar mobil
+```
+
+### 7.3 Alur Hapus Mobil
+
+```text
+User menekan tombol Hapus
+        ↓
+Modal konfirmasi ditampilkan
+        ↓
+User mengonfirmasi penghapusan
+        ↓
+POST /mobil/hapus/{id}
+        ↓
+DELETE /api/mobil/{id}
+        ↓
+Redirect dan notifikasi hasil
+```
+
+### 7.4 Ringkasan Operasi CRUD
 
 | Operasi | Web (Thymeleaf) | REST API Backend | RestTemplate |
 |---|---|---|---|
 | List | `GET /{resource}` | `GET /api/{resource}` | `getForObject` |
 | Detail/Edit form | `GET /{resource}/edit/{id}` | `GET /api/{resource}/{id}` | `getForObject` |
 | Tambah | `POST /{resource}/simpan` | `POST /api/{resource}` | `postForObject` |
-| Ubah | `POST /{resource}/update` | `PUT /api/{resource}/{id}` | `exchange(..., HttpMethod.PUT, ...)` |
+| Ubah | `POST /{resource}/update` | `PUT /api/{resource}/{id}` | `exchange` |
 | Hapus | `POST /{resource}/hapus/{id}` | `DELETE /api/{resource}/{id}` | `delete` |
 
-(`{resource}` = `mobil`, `pelanggan`, `karyawan`, `penyewaan`, `pengembalian`)
+Keterangan: `{resource}` dapat berupa `mobil`, `pelanggan`, `karyawan`, `penyewaan`, atau `pengembalian`.
 
 ---
 
 ## 8. Alur Integrasi RestTemplate
 
-Ini bagian inti persyaratan UAS: **frontend mengakses backend REST API memakai RestTemplate**.
+Bagian ini menjelaskan salah satu inti persyaratan UAS, yaitu **frontend mengakses backend REST API menggunakan RestTemplate**.
+
+### 8.1 Diagram Integrasi
 
 ```mermaid
 sequenceDiagram
     participant B as Browser (Thymeleaf)
-    participant W as Frontend Controller (web)
+    participant W as Frontend Controller
     participant C as API Client (RestTemplate)
     participant R as Backend REST Controller
-    participant S as Service (@Transactional)
+    participant S as Service
     participant DB as MySQL
 
     B->>W: GET /mobil
     W->>C: mobilApiClient.findAll()
-    C->>R: GET http://localhost:8080/api/mobil (RestTemplate)
+    C->>R: GET /api/mobil
     R->>S: mobilService.findAll()
     S->>DB: SELECT * FROM Mobil
-    DB-->>S: hasil query
-    S-->>R: List<MobilResponse>
+    DB-->>S: Hasil query
+    S-->>R: List MobilResponse
     R-->>C: JSON array (HTTP 200)
-    C-->>W: List<MobilResponse>
-    W-->>B: render mobil/list.html
+    C-->>W: List MobilResponse
+    W-->>B: Render mobil/list.html
 ```
 
-### 8.1 Konfigurasi RestTemplate
+### 8.2 Konfigurasi RestTemplate
 
-`frontend/config/RestTemplateConfig.java`:
+File konfigurasi:
+
+`frontend/config/RestTemplateConfig.java`
+
+Contoh konfigurasi:
 
 ```java
 @Bean
-public RestTemplate restTemplate(RestTemplateBuilder builder,
-                                 @Value("${server.port:8080}") int port) {
+public RestTemplate restTemplate(
+        RestTemplateBuilder builder,
+        @Value("${server.port:8081}") int port) {
+
     return builder
             .rootUri("http://localhost:" + port)
             .connectTimeout(Duration.ofSeconds(5))
@@ -461,81 +593,120 @@ public RestTemplate restTemplate(RestTemplateBuilder builder,
 }
 ```
 
-Karena aplikasi backend dan frontend berjalan dalam **satu proses Spring Boot**
-(port 8080), `RestTemplate` memanggil dirinya sendiri melalui HTTP
-(`http://localhost:8080/api/...`). Tomcat memiliki thread pool sehingga aman
-untuk request bersarang ini.
+Backend dan frontend berjalan dalam satu proses Spring Boot. `RestTemplate` digunakan untuk memanggil REST API melalui HTTP pada port aplikasi yang sama, yaitu `8081`.
 
-### 8.2 Implementasi GET, POST, PUT, DELETE
+Dengan konfigurasi tersebut, pemanggilan API menggunakan alamat seperti:
 
-Contoh dari `frontend/client/MobilApiClient.java`:
+```text
+http://localhost:8081/api/mobil
+```
+
+### 8.3 Implementasi GET, POST, PUT, dan DELETE
+
+Contoh pemanggilan API dari `frontend/client/MobilApiClient.java`:
+
+**GET — Mengambil seluruh data mobil**
 
 ```java
-// GET list
-MobilResponse[] result = restTemplate.getForObject("/api/mobil", MobilResponse[].class);
+MobilResponse[] result =
+        restTemplate.getForObject(
+                "/api/mobil",
+                MobilResponse[].class
+        );
+```
 
-// GET by id
-restTemplate.getForObject("/api/mobil/{id}", MobilResponse.class, id);
+**GET — Mengambil data berdasarkan ID**
 
-// POST
-restTemplate.postForObject("/api/mobil", request, MobilResponse.class);
+```java
+restTemplate.getForObject(
+        "/api/mobil/{id}",
+        MobilResponse.class,
+        id
+);
+```
 
-// PUT
-restTemplate.exchange("/api/mobil/{id}", HttpMethod.PUT,
-        new HttpEntity<>(request), MobilResponse.class, id);
+**POST — Menambahkan data mobil**
 
-// DELETE
+```java
+restTemplate.postForObject(
+        "/api/mobil",
+        request,
+        MobilResponse.class
+);
+```
+
+**PUT — Mengubah data mobil**
+
+```java
+restTemplate.exchange(
+        "/api/mobil/{id}",
+        HttpMethod.PUT,
+        new HttpEntity<>(request),
+        MobilResponse.class,
+        id
+);
+```
+
+**DELETE — Menghapus data mobil**
+
+```java
 restTemplate.delete("/api/mobil/{id}", id);
 ```
 
-Semua panggilan dibungkus `try-catch (RestClientException)` dan diubah menjadi
-`ApiClientException` membawa pesan dari body `ApiError` backend (dibaca oleh
-`ApiErrorParser`), sehingga frontend dapat menampilkan pesan asli seperti
-*"Mobil Honda Brio (B 5678 ABC) tidak dapat disewakan karena statusnya Disewa"*.
+### 8.4 Penanganan Error
 
-### 8.3 Bukti alur berjalan
+Pemanggilan API ditangani menggunakan `try-catch` terhadap `RestClientException`.
 
-Semua aksi di UI (simpan/edit/hapus master, buat penyewaan, catat pengembalian,
-dashboard) melewati `RestTemplate`. Tidak ada frontend controller yang menyuntikkan
-`Repository` atau `Service` backend secara langsung.
+Jika backend mengembalikan error, `ApiErrorParser` membaca response JSON `ApiError`, kemudian API client mengubahnya menjadi `ApiClientException`.
+
+Dengan begitu, frontend dapat menampilkan pesan error yang lebih mudah dipahami oleh pengguna.
+
+### 8.5 Bukti Alur Integrasi
+
+Seluruh aksi pada UI, seperti menyimpan, mengedit, menghapus master data, membuat penyewaan, mencatat pengembalian, dan mengambil data dashboard, menggunakan `RestTemplate`.
+
+Frontend controller tidak mengakses `Repository` atau `Service` backend secara langsung.
 
 ---
 
 ## 9. Aturan Bisnis Transaksi
 
-| No | Aturan | Lokasi kode |
-|---|---|---|
-| 1 | Nomor penyewaan otomatis: `SVY-yyyyMMdd-0001` (urutan naik per hari) | `PenyewaanService.generateNomor()` |
-| 2 | Nomor pengembalian otomatis: `PGB-yyyyMMdd-0001` | `PengembalianService.generateNomor()` |
-| 3 | Total harga dihitung otomatis = `hargaSewa × jumlah hari` (`tanggalRencanaKembali - tanggalSewa`) | `PenyewaanService.hitungTotal()` |
-| 4 | Tanggal rencana kembali **harus setelah** tanggal sewa | `PenyewaanService.validateTanggal()` |
-| 5 | Mobil hanya bisa disewa jika status **TERSEDIA**; selain itu → HTTP 409 | `PenyewaanService.ensureMobilTersedia()` |
-| 6 | Setelah penyewaan berhasil, status mobil otomatis menjadi **DISEWA** | `PenyewaanService.create()` |
-| 7 | Satu penyewaan hanya boleh punya **satu** pengembalian | `PengembalianService.create()` |
-| 8 | Tanggal kembali tidak boleh sebelum tanggal sewa | `PengembalianService.validateTanggal()` |
-| 9 | Kondisi **BAIK** → mobil **TERSEDIA**; **RUSAK_RINGAN / RUSAK_BERAT** → mobil **PERAWATAN** | `PengembalianService.perbaruiStatusMobil()` |
-| 10 | Menghapus pengembalian → status mobil kembali **DISEWA** | `PengembalianService.delete()` |
-| 11 | Menghapus penyewaan (belum ada pengembalian) → status mobil kembali **TERSEDIA** | `PenyewaanService.delete()` |
-| 12 | Penyewaan yang sudah dikembalikan tidak dapat diubah / dihapus | `PenyewaanService.update()`, `delete()` |
-| 13 | Mobil berstatus DISEWA tidak dapat dihapus atau diubah statusnya secara manual | `MobilService.update()`, `delete()` |
-| 14 | Mengganti mobil pada edit penyewaan: mobil lama → TERSEDIA, mobil baru → DISEWA (harus TERSEDIA) | `PenyewaanService.update()` |
-| 15 | `nomorPolisi` unik (tidak peka huruf besar/kecil, disimpan uppercase) | `MobilService.create()`, `update()` |
-| 16 | Master data (mobil/pelanggan/karyawan) yang punya riwayat penyewaan tidak bisa dihapus | `MobilService`, `PelangganService`, `KaryawanService` |
+Aturan bisnis digunakan untuk menjaga agar proses penyewaan dan pengembalian berjalan sesuai ketentuan aplikasi.
 
-Semua pelanggaran aturan bisnis menghasilkan `BusinessException` → **HTTP 409 Conflict**
-dengan body `ApiError` berisi pesan yang jelas.
+| No. | Aturan | Lokasi Kode |
+|---|---|---|
+| 1 | Nomor penyewaan dibuat otomatis dengan format `SVY-yyyyMMdd-0001`. | `PenyewaanService.generateNomor()` |
+| 2 | Nomor pengembalian dibuat otomatis dengan format `PGB-yyyyMMdd-0001`. | `PengembalianService.generateNomor()` |
+| 3 | Total harga dihitung otomatis berdasarkan harga sewa dikalikan jumlah hari. | `PenyewaanService.hitungTotal()` |
+| 4 | Tanggal rencana kembali harus setelah tanggal sewa. | `PenyewaanService.validateTanggal()` |
+| 5 | Mobil hanya dapat disewa jika statusnya `TERSEDIA`. | `PenyewaanService.ensureMobilTersedia()` |
+| 6 | Setelah penyewaan berhasil, status mobil berubah menjadi `DISEWA`. | `PenyewaanService.create()` |
+| 7 | Satu transaksi penyewaan hanya boleh memiliki satu pengembalian. | `PengembalianService.create()` |
+| 8 | Tanggal kembali tidak boleh sebelum tanggal sewa. | `PengembalianService.validateTanggal()` |
+| 9 | Kondisi `BAIK` membuat status mobil menjadi `TERSEDIA`, sedangkan `RUSAK_RINGAN` atau `RUSAK_BERAT` membuat status menjadi `PERAWATAN`. | `PengembalianService.perbaruiStatusMobil()` |
+| 10 | Menghapus pengembalian membuat status mobil kembali menjadi `DISEWA`. | `PengembalianService.delete()` |
+| 11 | Menghapus penyewaan yang belum memiliki pengembalian membuat status mobil kembali menjadi `TERSEDIA`. | `PenyewaanService.delete()` |
+| 12 | Penyewaan yang sudah dikembalikan tidak dapat diubah atau dihapus. | `PenyewaanService.update()` dan `delete()` |
+| 13 | Mobil berstatus `DISEWA` tidak dapat dihapus atau diubah statusnya secara manual. | `MobilService.update()` dan `delete()` |
+| 14 | Jika mobil pada transaksi penyewaan diganti, mobil lama kembali menjadi `TERSEDIA` dan mobil baru menjadi `DISEWA`, dengan syarat mobil baru tersedia. | `PenyewaanService.update()` |
+| 15 | Nomor polisi bersifat unik, tidak peka huruf besar/kecil, dan disimpan dalam format uppercase. | `MobilService.create()` dan `update()` |
+| 16 | Master data yang memiliki riwayat penyewaan tidak dapat dihapus. | `MobilService`, `PelangganService`, dan `KaryawanService` |
+
+Pelanggaran aturan bisnis menghasilkan `BusinessException` dengan HTTP status **409 Conflict** dan response `ApiError` berisi pesan yang menjelaskan kesalahan.
 
 ---
 
 ## 10. Daftar Endpoint dan Pengujian Postman
 
-Panduan lengkap (contoh request, response, status code) ada di
-[`docs/POSTMAN.md`](docs/POSTMAN.md). Koleksi siap impor ada di
-[`postman/Rental_Mobil_API.postman_collection.json`](postman/Rental_Mobil_API.postman_collection.json).
+Dokumentasi lengkap mengenai contoh request, response, dan status code tersedia pada file [`docs/POSTMAN.md`](docs/POSTMAN.md).
 
-### Ringkasan endpoint
+Koleksi Postman siap impor tersedia pada:
 
-| Method | URL | Fungsi | Status sukses |
+[`postman/Rental_Mobil_API.postman_collection.json`](postman/Rental_Mobil_API.postman_collection.json)
+
+### 10.1 Ringkasan Endpoint
+
+| Method | URL | Fungsi | Status Sukses |
 |---|---|---|---|
 | GET | `/api/dashboard/summary` | Ringkasan dashboard | 200 |
 | GET | `/api/mobil` | Daftar mobil | 200 |
@@ -564,143 +735,251 @@ Panduan lengkap (contoh request, response, status code) ada di
 | PUT | `/api/pengembalian/{id}` | Ubah pengembalian | 200 |
 | DELETE | `/api/pengembalian/{id}` | Hapus pengembalian | 204 |
 
-Status error umum: **400** validasi/format salah, **404** data tidak ditemukan,
-**409** melanggar aturan bisnis (misal mobil tidak tersedia / duplikat / masih direferensikan).
+### 10.2 Status Error Umum
 
-### Cara menguji di Postman
+| HTTP Status | Keterangan |
+|---|---|
+| 400 Bad Request | Validasi atau format input salah. |
+| 404 Not Found | Data yang dicari tidak ditemukan. |
+| 409 Conflict | Terjadi pelanggaran aturan bisnis, seperti mobil tidak tersedia, data duplikat, atau data masih direferensikan. |
 
-1. Buka Postman → **Import** → pilih file
-   `postman/Rental_Mobil_API.postman_collection.json`.
-2. Pastikan aplikasi berjalan di `http://localhost:8080`
-   (variabel koleksi `baseUrl`).
-3. Buka menu **Collections → Rental Mobil - UAS → Run** (Collection Runner) lalu
-   klik **Run** untuk menjalankan seluruh alur CRUD 3 master data + 2 transaksi
-   berurutan (request saling terhubung lewat variabel `mobilId`, `pelangganId`,
-   `karyawanId`, `penyewaanId`, `pengembalianId`, serta tanggal dinamis).
-4. Atau jalankan request satu per satu sesuai urutan folder.
+### 10.3 Cara Menguji Menggunakan Postman
+
+1. Buka aplikasi Postman.
+2. Pilih menu **Import**.
+3. Pilih file `postman/Rental_Mobil_API.postman_collection.json`.
+4. Pastikan aplikasi berjalan pada alamat `http://localhost:8081`.
+5. Pastikan variabel koleksi `baseUrl` menggunakan alamat berikut:
+
+   ```text
+   http://localhost:8081
+   ```
+
+6. Buka menu **Collections → Rental Mobil - UAS → Run**.
+7. Klik **Run** untuk menjalankan seluruh rangkaian pengujian.
+8. Pengujian dapat dilakukan satu per satu sesuai urutan folder.
+
+Collection Runner menjalankan alur CRUD untuk tiga master data dan dua transaksi. Request saling terhubung menggunakan variabel seperti `mobilId`, `pelangganId`, `karyawanId`, `penyewaanId`, dan `pengembalianId`.
 
 ---
 
 ## 11. Penjelasan Kode untuk Persiapan Tanya Jawab Dosen
 
-**T: Mengapa memakai DTO, bukan langsung Entity?**
-J: Agar entity JPA tidak diekspos langsung ke luar. Entity punya relasi lazy-loading
-yang bisa memicu error serialisasi/loop JSON, dan field yang boleh diisi user berbeda
-dengan field database (misal `totalHarga`, `nomorPenyewaan` dihitung sistem, jadi tidak
-ada di `PenyewaanRequest`). DTO `Request` juga menjadi tempat validasi input (`@Valid`).
+Bagian ini berisi beberapa pertanyaan yang dapat digunakan untuk memahami struktur dan cara kerja aplikasi.
 
-**T: Apa perbedaan `@RestController` dan `@Controller` di project ini?**
-J: `backend/controller` memakai `@RestController` karena mengembalikan JSON untuk
-`/api/...`. `frontend/web` memakai `@Controller` karena mengembalikan nama view
-Thymeleaf (HTML).
+### 1. Mengapa menggunakan DTO, bukan langsung Entity?
 
-**T: Bagaimana RestTemplate terhubung ke backend?**
-J: `RestTemplateConfig` membuat bean `RestTemplate` dengan `rootUri`
-`http://localhost:${server.port}`. API client memanggil path relatif `/api/...`.
-Akses `GET` memakai `getForObject`, `POST` memakai `postForObject`, `PUT` memakai
-`exchange(... HttpMethod.PUT ...)`, `DELETE` memakai `delete`. Ini persis alur
-`Thymeleaf → Frontend Controller → RestTemplate → Backend REST Controller → Service → Repository → MySQL`.
+DTO digunakan agar entity JPA tidak diekspos secara langsung ke luar aplikasi. Entity memiliki relasi lazy-loading yang dapat memicu masalah serialisasi atau perulangan JSON.
 
-**T: Bagaimana frontend menampilkan pesan error dari backend?**
-J: Saat backend mengembalikan 4xx, `RestTemplate` melempar `HttpClientErrorException`.
-`ApiErrorParser` membaca body JSON `ApiError` dan mengambil `message` + `errors`,
-lalu API client membungkusnya menjadi `ApiClientException`. Web controller menangkap
-exception itu dan menaruhnya di `BindingResult` (error global form) atau flash
-attribute `error` untuk ditampilkan sebagai alert Bootstrap.
+Selain itu, data yang boleh diisi pengguna berbeda dengan data yang dihitung oleh sistem. Contohnya, `totalHarga` dan `nomorPenyewaan` dihitung otomatis sehingga tidak perlu dimasukkan melalui `PenyewaanRequest`.
 
-**T: Mengapa ada validasi di frontend dan backend?**
-J: Validasi frontend (`*Form` + `@Valid`) memberi umpan balik cepat di halaman.
-Validasi backend (`*Request` + `@Valid`) tetap wajib karena API bisa dipanggil
-langsung dari Postman sehingga tidak boleh percaya begitu saja pada input.
+### 2. Apa perbedaan `@RestController` dan `@Controller`?
 
-**T: Bagaimana nomor transaksi otomatis dibuat?**
-J: Prefix berisi tanggal hari ini, misal `SVY-20261217-`. Service mencari nomor
-terakhir hari itu dengan `findTopByNomorPenyewaanStartingWithOrderByNomorPenyewaanDesc(prefix)`,
-mengambil angka urut terakhir + 1, lalu memformat 4 digit (`%04d`). Contoh hasil:
-`SVY-20261217-0001`, `SVY-20261217-0002`, dst.
+`@RestController` digunakan pada backend karena mengembalikan data dalam bentuk JSON untuk endpoint `/api/...`.
 
-**T: Bagaimana total harga dihitung?**
-J: `ChronoUnit.DAYS.between(tanggalSewa, tanggalRencanaKembali)` dikali `hargaSewa`
-mobil memakai `BigDecimal` (aman untuk uang). Frontend hanya menampilkan estimasi,
-nilai final selalu dihitung ulang di backend.
+Sementara itu, `@Controller` digunakan pada frontend karena bertugas mengembalikan halaman HTML melalui template Thymeleaf.
 
-**T: Apa fungsi `@Transactional`?**
-J: Menjalankan method dalam satu transaksi database; jika terjadi exception,
-semua perubahan di-rollback. Penting pada transaksi penyewaan: insert penyewaan +
-update status mobil harus berhasil bersama. `readOnly = true` dipakai untuk method baca.
+### 3. Bagaimana RestTemplate terhubung ke backend?
 
-**T: Mengapa status mobil memakai enum `@Enumerated(EnumType.STRING)`?**
-J: Agar database menyimpan nama status yang mudah dibaca (`TERSEDIA`, `DISEWA`,
-`PERAWATAN`) dan aman jika urutan enum berubah, dibanding menyimpan angka ordinal.
+`RestTemplateConfig` membuat bean `RestTemplate` dengan `rootUri` yang mengarah ke `http://localhost:${server.port}`.
 
-**T: Apa bedanya `@ManyToOne` dan `@OneToOne` di sini?**
-J: `Penyewaan` → `Mobil/Pelanggan/Karyawan` adalah `@ManyToOne` karena satu mobil
-bisa disewa berkali-kali. `Pengembalian` → `Penyewaan` adalah `@OneToOne` dengan
-`unique = true` pada `idPenyewaan`, karena satu penyewaan hanya punya satu pengembalian.
+API client menggunakan bean tersebut untuk memanggil endpoint backend.
 
-**T: Apa fungsi `@RestControllerAdvice`?**
-J: Menangani exception dari semua REST controller di satu tempat
-(`GlobalExceptionHandler`), sehingga setiap error dikembalikan dalam format JSON
-`ApiError` yang konsisten beserta HTTP status yang tepat (400/404/409/500).
+- GET menggunakan `getForObject`.
+- POST menggunakan `postForObject`.
+- PUT menggunakan `exchange`.
+- DELETE menggunakan `delete`.
 
-**T: Apa itu `open-in-view=false`?**
-J: Mematikan sesi Hibernate di view layer. Semua relasi lazy harus sudah diakses di
-dalam `@Transactional` service saat mengubah entity menjadi DTO — ini praktik yang lebih
-disarankan agar tidak ada query tak terduga saat rendering.
+Alur komunikasinya adalah:
 
-**T: Apa fungsi `DataInitializer`?**
-J: `CommandLineRunner` yang berjalan sekali setelah aplikasi start; jika tabel mobil
-masih kosong, ia membuat data contoh untuk demo. Pembuatan transaksi contoh sengaja
-memakai service agar aturan bisnis (nomor otomatis, perubahan status mobil) tetap berjalan.
+```text
+Thymeleaf
+   ↓
+Frontend Controller
+   ↓
+RestTemplate
+   ↓
+Backend REST Controller
+   ↓
+Service
+   ↓
+Repository
+   ↓
+MySQL
+```
 
-**T: Apa itu `RestTemplateBuilder` dan timeout?**
-J: Builder dari Spring Boot untuk membuat `RestTemplate` dengan konfigurasi
-`rootUri`, `connectTimeout` 5 detik, dan `readTimeout` 15 detik agar request tidak
-menggantung selamanya bila server bermasalah.
+### 4. Bagaimana frontend menampilkan pesan error dari backend?
 
-**T: Bagaimana jika dua orang menyewa mobil yang sama bersamaan?**
-J: Service mengecek status mobil di dalam transaksi sebelum menyimpan. Untuk aplikasi
-UAS ini pengecekan sudah memadai; di sistem produksi bisa ditambah *optimistic locking*
-(`@Version`) atau constraint agar lebih ketat.
+Ketika backend mengembalikan status error 4xx, `RestTemplate` akan menghasilkan exception HTTP.
 
-**T: Apa yang terjadi jika pengembalian dihapus?**
-J: Data pengembalian dihapus dan status mobil dikembalikan menjadi DISEWA karena
-transaksi sewanya dianggap masih berjalan. Jika penyewaan kemudian dihapus (dibatalkan),
-status mobil menjadi TERSEDIA.
+`ApiErrorParser` membaca body JSON `ApiError`, kemudian API client membungkusnya menjadi `ApiClientException`.
 
-**T: Keamanan login tidak ada?**
-J: Sesuai lingkup soal UAS yang fokus pada CRUD, validasi, relasi, dan integrasi
-RestTemplate. Pengembangan lanjutan dapat menambahkan Spring Security.
+Web controller menangkap exception tersebut dan menampilkan pesan error melalui `BindingResult` atau flash attribute.
+
+### 5. Mengapa ada validasi di frontend dan backend?
+
+Validasi frontend memberikan umpan balik lebih cepat kepada pengguna saat mengisi form.
+
+Validasi backend tetap diperlukan karena REST API dapat dipanggil secara langsung melalui Postman atau aplikasi lain. Oleh karena itu, backend tidak boleh langsung mempercayai data yang dikirim pengguna.
+
+### 6. Bagaimana nomor transaksi dibuat secara otomatis?
+
+Nomor transaksi dibuat berdasarkan prefix dan tanggal saat ini.
+
+Contoh format nomor penyewaan:
+
+```text
+SVY-20261217-0001
+SVY-20261217-0002
+```
+
+Service mencari nomor terakhir pada tanggal tersebut, mengambil angka urut terakhir, menambahkannya satu, kemudian memformatnya menjadi empat digit.
+
+Nomor pengembalian menggunakan prefix `PGB`.
+
+### 7. Bagaimana total harga penyewaan dihitung?
+
+Total harga dihitung berdasarkan harga sewa mobil dikalikan jumlah hari penyewaan.
+
+Perhitungan jumlah hari menggunakan:
+
+```java
+ChronoUnit.DAYS.between(
+    tanggalSewa,
+    tanggalRencanaKembali
+)
+```
+
+Hasilnya dikalikan dengan `hargaSewa` menggunakan `BigDecimal` agar perhitungan nilai uang lebih tepat.
+
+Frontend hanya menampilkan estimasi. Nilai akhir tetap dihitung ulang oleh backend.
+
+### 8. Apa fungsi `@Transactional`?
+
+`@Transactional` digunakan untuk menjalankan beberapa operasi database dalam satu transaksi.
+
+Jika terjadi kesalahan, perubahan yang sudah dilakukan dapat dibatalkan melalui rollback.
+
+Contohnya pada penyewaan mobil, penyimpanan transaksi dan perubahan status mobil harus berhasil sebagai satu kesatuan.
+
+`readOnly = true` digunakan pada method yang hanya membaca data.
+
+### 9. Mengapa status mobil menggunakan enum `@Enumerated(EnumType.STRING)`?
+
+Enum digunakan agar status mobil hanya memiliki pilihan yang sudah ditentukan.
+
+Contohnya:
+
+- `TERSEDIA`
+- `DISEWA`
+- `PERAWATAN`
+
+Dengan `EnumType.STRING`, database menyimpan nama status dalam bentuk teks sehingga lebih mudah dibaca dan tidak bergantung pada urutan enum.
+
+### 10. Apa perbedaan `@ManyToOne` dan `@OneToOne`?
+
+`@ManyToOne` digunakan pada relasi penyewaan terhadap mobil, pelanggan, dan karyawan karena banyak transaksi dapat berhubungan dengan satu data master.
+
+`@OneToOne` digunakan pada relasi pengembalian terhadap penyewaan karena satu transaksi penyewaan hanya boleh memiliki satu data pengembalian.
+
+### 11. Apa fungsi `@RestControllerAdvice`?
+
+`@RestControllerAdvice` digunakan untuk menangani exception dari REST controller secara terpusat.
+
+Dalam project ini, `GlobalExceptionHandler` mengubah exception menjadi response JSON `ApiError` dengan HTTP status yang sesuai, seperti 400, 404, 409, atau 500.
+
+### 12. Apa fungsi `open-in-view=false`?
+
+Konfigurasi `open-in-view=false` menonaktifkan sesi Hibernate pada view layer.
+
+Dengan demikian, relasi lazy harus sudah diakses saat proses service berlangsung, terutama ketika entity dikonversi menjadi DTO.
+
+Hal ini membantu menghindari query database yang tidak terduga ketika halaman ditampilkan.
+
+### 13. Apa fungsi `DataInitializer`?
+
+`DataInitializer` merupakan implementasi `CommandLineRunner` yang digunakan untuk membuat data contoh setelah aplikasi berhasil dijalankan.
+
+Jika tabel mobil masih kosong, sistem akan memasukkan data contoh untuk kebutuhan demonstrasi.
+
+Pembuatan transaksi contoh dilakukan melalui service agar aturan bisnis tetap dijalankan.
+
+### 14. Apa fungsi `RestTemplateBuilder` dan timeout?
+
+`RestTemplateBuilder` digunakan untuk membuat dan mengonfigurasi objek `RestTemplate`.
+
+Dalam project ini, konfigurasi mencakup:
+
+- `rootUri`: alamat dasar REST API.
+- `connectTimeout`: batas waktu koneksi selama 5 detik.
+- `readTimeout`: batas waktu membaca response selama 15 detik.
+
+Timeout membantu mencegah request menunggu terlalu lama ketika server mengalami masalah.
+
+### 15. Bagaimana jika dua orang menyewa mobil yang sama secara bersamaan?
+
+Service melakukan pengecekan status mobil sebelum transaksi disimpan.
+
+Untuk kebutuhan project UAS, pengecekan tersebut digunakan untuk mencegah mobil yang tidak tersedia disewakan kembali.
+
+Pada sistem produksi, mekanisme tambahan seperti optimistic locking menggunakan `@Version` atau constraint database dapat dipertimbangkan untuk menangani kondisi bersamaan dengan lebih ketat.
+
+### 16. Apa yang terjadi jika pengembalian dihapus?
+
+Data pengembalian akan dihapus dan status mobil dikembalikan menjadi `DISEWA`, karena transaksi penyewaan dianggap masih berjalan.
+
+Jika transaksi penyewaan tersebut kemudian dihapus, status mobil akan dikembalikan menjadi `TERSEDIA`.
+
+### 17. Mengapa aplikasi belum memiliki fitur login?
+
+Fitur login belum termasuk dalam lingkup project UAS ini. Fokus aplikasi adalah CRUD, validasi, relasi database, transaksi, dan integrasi `RestTemplate`.
+
+Pengembangan berikutnya dapat menambahkan autentikasi dan otorisasi menggunakan Spring Security.
 
 ---
 
 ## 12. Troubleshooting
 
-| Gejala | Penyebab & solusi |
+| Gejala | Penyebab dan Solusi |
 |---|---|
-| `Access denied for user 'root'@'localhost'` | Password MySQL di `application.properties` salah. Ganti `spring.datasource.password`. |
-| `Communications link failure` | MySQL belum berjalan. Jalankan MySQL (`brew services start mysql` di macOS). |
-| `Unknown column 'hargaSewa'` / tabel bentrok | Ada tabel lama dengan nama sama (misal `mobil` huruf kecil dari project lama). Hapus/rename tabel lama tersebut, lalu jalankan ulang. |
-| `Port 8080 was already in use` | Hentikan aplikasi lain di port 8080 atau ganti `server.port` di `application.properties`. |
-| `invalid target release: 21` saat build | Maven/Eclipse memakai JDK selain 21. Set `JAVA_HOME` ke JDK 21 atau ubah JRE System Library project di Eclipse. |
-| Halaman error "Gagal mengambil data ... Pastikan server berjalan" | Aplikasi backend belum siap atau `server.port` diubah; pastikan aplikasi berjalan di port yang sama dengan `server.port`. |
+| `Access denied for user 'root'@'localhost'` | Username atau password MySQL salah. Periksa konfigurasi `spring.datasource.username` dan `spring.datasource.password`. |
+| `Communications link failure` | MySQL belum berjalan. Jalankan layanan MySQL terlebih dahulu. Pada macOS dengan Homebrew, dapat menggunakan `brew services start mysql`. |
+| `Unknown column 'hargaSewa'` atau tabel bentrok | Kemungkinan terdapat tabel lama dengan struktur berbeda. Periksa database dan tabel yang digunakan sebelum menjalankan ulang aplikasi. |
+| `Port 8081 was already in use` | Port 8081 sedang digunakan aplikasi lain. Hentikan aplikasi tersebut atau ubah konfigurasi `server.port`. |
+| `invalid target release: 21` | Maven atau Eclipse menggunakan JDK yang bukan versi 21. Atur `JAVA_HOME` dan JRE System Library ke JDK 21. |
+| Gagal mengambil data dari API | Pastikan aplikasi berjalan dan nilai `server.port` sesuai dengan konfigurasi `RestTemplateConfig`. |
+| Database tidak dapat ditemukan | Pastikan MySQL berjalan dan nama database `db_rental_mobil` sesuai konfigurasi. |
 
 ---
 
 ## 13. Checklist Kesesuaian UAS
 
-- [x] Java 21 + Spring Boot + Maven, group `com.rentalmobil`, artifact `rental-mobil`.
-- [x] MySQL `db_rental_mobil` dengan 5 tabel: 3 master (`Mobil`, `Pelanggan`, `Karyawan`) + 2 transaksi (`Penyewaan`, `Pengembalian`).
-- [x] Relasi JPA: `@ManyToOne` (Penyewaan → Mobil/Pelanggan/Karyawan) dan `@OneToOne` (Pengembalian → Penyewaan).
-- [x] Arsitektur backend: entity, repository, service, controller, dto, exception, config.
-- [x] REST API CRUD lengkap (GET, GET by ID, POST, PUT, DELETE) untuk kelima tabel.
-- [x] Validasi input, HTTP status sesuai, penanganan error JSON (`ApiError`).
-- [x] Nomor transaksi otomatis (`SVY-...`, `PGB-...`), total harga otomatis.
-- [x] Aturan status mobil: hanya TERSEDIA yang bisa disewa, DISEWA saat tersewa, TERSEDIA/PERAWATAN setelah pengembalian.
-- [x] Frontend Thymeleaf + Bootstrap 5 dengan sidebar 6 menu, tabel, form tambah/edit, tombol hapus + modal konfirmasi, notifikasi, validasi form.
-- [x] Dashboard dengan ringkasan mobil/pelanggan/penyewaan/pengembalian.
-- [x] Dropdown relasi pada form transaksi (bukan input ID manual).
-- [x] Integrasi wajib `RestTemplate` (GET, POST, PUT, DELETE) dengan alur Thymeleaf → Frontend Controller → RestTemplate → Backend REST Controller → Service → Repository → MySQL.
-- [x] Struktur folder rapi: backend & frontend dipisah, templates per modul, static CSS/JS.
-- [x] Siap diuji di Postman (koleksi + dokumentasi endpoint) dan dijalankan lewat Eclipse.
-- [x] Data contoh untuk demo presentasi.
+Berikut daftar fitur dan komponen yang didokumentasikan dalam project:
+
+- [x] Menggunakan Java 21, Spring Boot, dan Maven.
+- [x] Group Maven `com.rentalmobil`.
+- [x] Artifact Maven `rental-mobil`.
+- [x] Menggunakan database MySQL `db_rental_mobil`.
+- [x] Memiliki lima tabel utama: Mobil, Pelanggan, Karyawan, Penyewaan, dan Pengembalian.
+- [x] Menggunakan relasi JPA `@ManyToOne` dan `@OneToOne`.
+- [x] Memiliki struktur backend: entity, repository, service, controller, DTO, exception, dan config.
+- [x] Menyediakan REST API CRUD untuk lima tabel.
+- [x] Menggunakan validasi input dan HTTP status yang sesuai.
+- [x] Menangani error menggunakan format JSON `ApiError`.
+- [x] Membuat nomor transaksi secara otomatis.
+- [x] Menghitung total harga penyewaan secara otomatis.
+- [x] Mengatur perubahan status mobil berdasarkan transaksi penyewaan dan pengembalian.
+- [x] Menggunakan frontend Thymeleaf dan Bootstrap 5.
+- [x] Memiliki sidebar, tabel, form tambah/edit, modal konfirmasi, dan notifikasi.
+- [x] Menggunakan dropdown untuk memilih relasi pada form transaksi.
+- [x] Mengintegrasikan frontend dan backend menggunakan `RestTemplate`.
+- [x] Memisahkan package backend dan frontend.
+- [x] Menyediakan dokumentasi ERD dan endpoint API.
+- [x] Menyediakan koleksi Postman untuk pengujian.
+- [x] Menyediakan data contoh untuk kebutuhan demonstrasi.
+
+---
+
+**Project:** Sistem Informasi Rental Mobil Berbasis Web  
+**Mata Kuliah:** Pemrograman Java Web dan Enterprise  
+**Tujuan:** Memenuhi kebutuhan Ujian Akhir Semester (UAS).
