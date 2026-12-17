@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Detail Penyewaan')}"></head>
+<body>
+
+<aside th:replace="~{layout/base :: sidebar('penyewaan')}"></aside>
+
+<div class="main-content">
+    <header th:replace="~{layout/base :: topbar('Detail Penyewaan', 'Informasi lengkap transaksi penyewaan')}"></header>
+
+    <main class="content">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+                <div class="panel mb-3">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">
+                                <i class="bi bi-receipt text-primary me-2"></i>
+                                <span th:text="${penyewaan.nomorPenyewaan}">SVY-20261217-0001</span>
+                            </h2>
+                            <div class="panel-subtitle">Dibuat melalui REST API backend</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a th:if="${!penyewaan.sudahDikembalikan}" th:href="@{/penyewaan/edit/{id}(id=${penyewaan.idPenyewaan})}" class="btn btn-light">
+                                <i class="bi bi-pencil-square me-1"></i>Edit
+                            </a>
+                            <a th:href="@{/penyewaan}" class="btn btn-light">
+                                <i class="bi bi-arrow-left me-1"></i>Kembali
+                            </a>
+                        </div>
+                    </div>
+                    <div class="form-panel">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <dl class="detail-list mb-0">
+                                    <dt>Nomor Penyewaan</dt>
+                                    <dd th:text="${penyewaan.nomorPenyewaan}">SVY-20261217-0001</dd>
+
+                                    <dt>Mobil</dt>
+                                    <dd>
+                                        <span th:text="${penyewaan.namaMobil}">Toyota Avanza</span>
+                                        <span class="plate ms-1" th:text="${penyewaan.nomorPolisi}">B 1234 XYZ</span>
+                                    </dd>
+
+                                    <dt>Pelanggan</dt>
+                                    <dd th:text="${penyewaan.namaPelanggan}">Budi Santoso</dd>
+
+                                    <dt>Karyawan yang Melayani</dt>
+                                    <dd th:text="${penyewaan.namaKaryawan}">Maya Sari</dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                <dl class="detail-list mb-0">
+                                    <dt>Tanggal Sewa</dt>
+                                    <dd th:text="${#temporals.format(penyewaan.tanggalSewa, 'dd MMMM yyyy')}">15 Desember 2026</dd>
+
+                                    <dt>Tanggal Rencana Kembali</dt>
+                                    <dd th:text="${#temporals.format(penyewaan.tanggalRencanaKembali, 'dd MMMM yyyy')}">20 Desember 2026</dd>
+
+                                    <dt>Lama Sewa</dt>
+                                    <dd th:text="|${penyewaan.jumlahHari} hari|">5 hari</dd>
+
+                                    <dt>Total Harga</dt>
+                                    <dd class="fs-5 text-primary"
+                                        th:text="|Rp ${#numbers.formatDecimal(penyewaan.totalHarga, 1, 'POINT', 0, 'COMMA')}|">Rp 1.750.000</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status pengembalian -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title"><i class="bi bi-arrow-return-left text-primary me-2"></i>Status Pengembalian</h2>
+                        </div>
+                        <span th:if="${penyewaan.sudahDikembalikan}" class="badge-soft badge-selesai">
+                            <i class="bi bi-check2-circle"></i>Sudah Dikembalikan
+                        </span>
+                        <span th:unless="${penyewaan.sudahDikembalikan}" class="badge-soft badge-aktif">
+                            <i class="bi bi-hourglass-split"></i>Belum Dikembalikan
+                        </span>
+                    </div>
+                    <div class="form-panel">
+                        <div th:if="${pengembalian != null}" class="row g-3">
+                            <div class="col-md-4">
+                                <dl class="detail-list mb-0">
+                                    <dt>Nomor Pengembalian</dt>
+                                    <dd th:text="${pengembalian.nomorPengembalian}">PGB-20261217-0001</dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-4">
+                                <dl class="detail-list mb-0">
+                                    <dt>Tanggal Kembali</dt>
+                                    <dd th:text="${#temporals.format(pengembalian.tanggalKembali, 'dd MMMM yyyy')}">16 Desember 2026</dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-4">
+                                <dl class="detail-list mb-0">
+                                    <dt>Kondisi Mobil</dt>
+                                    <dd>
+                                        <span class="badge-soft"
+                                              th:classappend="${pengembalian.kondisiMobil == 'BAIK'} ? 'badge-baik' : 'badge-rusak'"
+                                              th:text="${pengembalian.kondisiMobilLabel}">Baik</span>
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                        <div th:if="${pengembalian == null}">
+                            <p class="text-muted mb-3">Mobil belum dikembalikan. Catat pengembalian agar status mobil diperbarui.</p>
+                            <a th:href="@{/pengembalian/tambah}" class="btn btn-primary">
+                                <i class="bi bi-plus-lg me-1"></i>Catat Pengembalian
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

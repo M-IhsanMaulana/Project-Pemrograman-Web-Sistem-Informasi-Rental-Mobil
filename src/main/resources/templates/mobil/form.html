@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(${editMode} ? 'Edit Mobil' : 'Tambah Mobil')}"></head>
+<body>
+
+<aside th:replace="~{layout/base :: sidebar('mobil')}"></aside>
+
+<div class="main-content">
+    <header th:replace="~{layout/base :: topbar(${editMode} ? 'Edit Data Mobil' : 'Tambah Mobil', 'Lengkapi formulir data kendaraan')}"></header>
+
+    <main class="content">
+        <div class="row justify-content-center">
+            <div class="col-lg-9 col-xl-8">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">
+                                <i class="bi bi-car-front-fill text-primary me-2"></i>
+                                <span th:text="${editMode} ? 'Form Edit Mobil' : 'Form Tambah Mobil'">Form Mobil</span>
+                            </h2>
+                            <div class="panel-subtitle">Semua kolom bertanda wajib harus diisi</div>
+                        </div>
+                        <a th:href="@{/mobil}" class="btn btn-light">
+                            <i class="bi bi-arrow-left me-1"></i>Kembali
+                        </a>
+                    </div>
+
+                    <form class="form-panel" th:action="${editMode} ? @{/mobil/update} : @{/mobil/simpan}"
+                          th:object="${mobilForm}" method="post" novalidate>
+
+                        <input type="hidden" th:field="*{idMobil}" th:if="${editMode}">
+
+                        <!-- Error global dari backend (misal nomor polisi duplikat) -->
+                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                            <div th:each="err : ${#fields.globalErrors()}">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${err}">Error</span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="namaMobil">Nama Mobil</label>
+                                <input type="text" id="namaMobil" class="form-control"
+                                       th:field="*{namaMobil}"
+                                       th:classappend="${#fields.hasErrors('namaMobil')} ? 'is-invalid'"
+                                       placeholder="Contoh: Toyota Avanza">
+                                <div class="invalid-feedback" th:errors="*{namaMobil}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="nomorPolisi">Nomor Polisi</label>
+                                <input type="text" id="nomorPolisi" class="form-control"
+                                       th:field="*{nomorPolisi}"
+                                       th:classappend="${#fields.hasErrors('nomorPolisi')} ? 'is-invalid'"
+                                       placeholder="Contoh: B 1234 XYZ">
+                                <div class="invalid-feedback" th:errors="*{nomorPolisi}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="merk">Merk</label>
+                                <input type="text" id="merk" class="form-control"
+                                       th:field="*{merk}"
+                                       th:classappend="${#fields.hasErrors('merk')} ? 'is-invalid'"
+                                       placeholder="Contoh: Toyota">
+                                <div class="invalid-feedback" th:errors="*{merk}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="tahun">Tahun</label>
+                                <input type="number" id="tahun" class="form-control"
+                                       th:field="*{tahun}"
+                                       th:classappend="${#fields.hasErrors('tahun')} ? 'is-invalid'"
+                                       placeholder="Contoh: 2022" min="1980" max="2100">
+                                <div class="invalid-feedback" th:errors="*{tahun}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="hargaSewa">Harga Sewa per Hari (Rp)</label>
+                                <input type="number" id="hargaSewa" class="form-control"
+                                       th:field="*{hargaSewa}"
+                                       th:classappend="${#fields.hasErrors('hargaSewa')} ? 'is-invalid'"
+                                       placeholder="Contoh: 350000" min="1" step="1000">
+                                <div class="invalid-feedback" th:errors="*{hargaSewa}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="status">Status Mobil</label>
+                                <select id="status" class="form-select"
+                                        th:field="*{status}"
+                                        th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'">
+                                    <option value="TERSEDIA">Tersedia</option>
+                                    <option value="DISEWA">Disewa</option>
+                                    <option value="PERAWATAN">Perawatan</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{status}">Error</div>
+                                <div class="form-text">
+                                    Mobil berstatus <strong>Disewa</strong> tidak dapat diubah statusnya sebelum dikembalikan.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-1"></i>
+                                <span th:text="${editMode} ? 'Simpan Perubahan' : 'Simpan Mobil'">Simpan</span>
+                            </button>
+                            <a th:href="@{/mobil}" class="btn btn-light">Batal</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

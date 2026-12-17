@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Data Karyawan')}"></head>
+<body>
+
+<aside th:replace="~{layout/base :: sidebar('karyawan')}"></aside>
+
+<div class="main-content">
+    <header th:replace="~{layout/base :: topbar('Data Karyawan', 'Kelola master data karyawan rental')}"></header>
+
+    <main class="content">
+        <div th:replace="~{layout/base :: alerts}"></div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title"><i class="bi bi-person-badge-fill text-primary me-2"></i>Daftar Karyawan</h2>
+                    <div class="panel-subtitle" th:text="|${#lists.size(karyawanList)} karyawan terdaftar|">0 karyawan</div>
+                </div>
+                <a th:href="@{/karyawan/tambah}" class="btn btn-primary btn-add">
+                    <i class="bi bi-plus-lg me-1"></i>Tambah Karyawan
+                </a>
+            </div>
+            <div class="table-wrap">
+                <table class="table-app">
+                    <thead>
+                    <tr>
+                        <th style="width: 60px;">No</th>
+                        <th>Nama Karyawan</th>
+                        <th>Jabatan</th>
+                        <th>No. Telepon</th>
+                        <th class="text-center" style="width: 120px;">Aksi</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="k, stat : ${karyawanList}">
+                        <td th:text="${stat.count}">1</td>
+                        <td class="fw-semibold" th:text="${k.namaKaryawan}">Rudi Hartono</td>
+                        <td>
+                            <span class="badge-soft badge-disewa" th:text="${k.jabatan}">Manajer Operasional</span>
+                        </td>
+                        <td th:text="${k.noTelepon}">081111222333</td>
+                        <td class="text-center">
+                            <div class="d-inline-flex gap-1">
+                                <a th:href="@{/karyawan/edit/{id}(id=${k.idKaryawan})}" class="btn btn-sm btn-icon btn-soft-primary" title="Edit">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-icon btn-soft-danger" title="Hapus"
+                                        data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                        th:attr="data-delete-url=@{/karyawan/hapus/{id}(id=${k.idKaryawan})},data-delete-name=${k.namaKaryawan}">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(karyawanList)}">
+                        <td colspan="5" class="empty-state">
+                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                            Belum ada data karyawan. Klik <strong>Tambah Karyawan</strong> untuk menambahkan.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{layout/base :: deleteModal}"></div>
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

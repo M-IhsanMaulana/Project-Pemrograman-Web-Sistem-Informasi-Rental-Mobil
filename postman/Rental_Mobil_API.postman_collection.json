@@ -1,0 +1,1636 @@
+{
+  "info": {
+    "name": "Sistem Informasi Rental Mobil - UAS",
+    "description": "Koleksi pengujian REST API Sistem Informasi Rental Mobil (UAS Pemrograman Java Web dan Enterprise). Jalankan berurutan (Collection Runner) untuk menguji CRUD 3 master data + 2 transaksi beserta aturan bisnisnya.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Dashboard",
+      "description": "Ringkasan angka untuk halaman dashboard.",
+      "item": [
+        {
+          "name": "Ringkasan Dashboard (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "summary"
+              ]
+            },
+            "description": "Mengambil ringkasan: total mobil, tersedia, disewa, perawatan, pelanggan, karyawan, penyewaan, pengembalian, pendapatan."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Memiliki field ringkasan', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('totalMobil');",
+                  "    pm.expect(json).to.have.property('mobilTersedia');",
+                  "    pm.expect(json).to.have.property('mobilDisewa');",
+                  "    pm.expect(json).to.have.property('totalPenyewaan');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Master Data - Mobil",
+      "description": "CRUD tabel Mobil (POST, GET, GET by ID, PUT, DELETE).",
+      "item": [
+        {
+          "name": "Tambah Mobil (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobil"
+              ]
+            },
+            "description": "Menambah mobil baru. Jika berhasil, idMobil disimpan ke variabel koleksi.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"namaMobil\": \"Toyota Calya\",\n  \"nomorPolisi\": \"D 1111 AA\",\n  \"merk\": \"Toyota\",\n  \"tahun\": 2021,\n  \"hargaSewa\": 280000,\n  \"status\": \"TERSEDIA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('mobilId', json.idMobil);",
+                  "pm.test('Data mobil tersimpan dengan benar', function () {",
+                  "    pm.expect(json.namaMobil).to.eql('Toyota Calya');",
+                  "    pm.expect(json.status).to.eql('TERSEDIA');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar Mobil (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobil"
+              ]
+            },
+            "description": "Mengambil semua data mobil."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response berupa array', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail Mobil (GET by ID)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobil/{{mobilId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobil",
+                "{{mobilId}}"
+              ]
+            },
+            "description": "Mengambil detail mobil berdasarkan idMobil."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('ID sesuai', function () {",
+                  "    pm.expect(pm.response.json().idMobil).to.eql(pm.collectionVariables.get('mobilId') | 0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah Mobil (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobil/{{mobilId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobil",
+                "{{mobilId}}"
+              ]
+            },
+            "description": "Memperbarui data mobil. Harga sewa diubah menjadi 300000 untuk pengujian transaksi.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"namaMobil\": \"Toyota Calya Facelift\",\n  \"nomorPolisi\": \"D 1111 AA\",\n  \"merk\": \"Toyota\",\n  \"tahun\": 2021,\n  \"hargaSewa\": 300000,\n  \"status\": \"TERSEDIA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Harga sewa terupdate', function () {",
+                  "    pm.expect(pm.response.json().hargaSewa).to.eql(300000);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah Mobil Duplikat (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobil"
+              ]
+            },
+            "description": "Nomor polisi sama harus ditolak dengan HTTP 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"namaMobil\": \"Toyota Calya Lain\",\n  \"nomorPolisi\": \"D 1111 AA\",\n  \"merk\": \"Toyota\",\n  \"tahun\": 2021,\n  \"hargaSewa\": 280000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409 Conflict', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Pesan duplikat jelas', function () {",
+                  "    pm.expect(pm.response.json().message).to.include('sudah terdaftar');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Master Data - Pelanggan",
+      "description": "CRUD tabel Pelanggan.",
+      "item": [
+        {
+          "name": "Tambah Pelanggan (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pelanggan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pelanggan"
+              ]
+            },
+            "description": "Menambah pelanggan baru; idPelanggan disimpan ke variabel koleksi.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"namaPelanggan\": \"Rina Marlina\",\n  \"alamat\": \"Jl. Braga No. 5, Bandung\",\n  \"noTelepon\": \"087712345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('pelangganId', json.idPelanggan);",
+                  "pm.test('Nama pelanggan sesuai', function () {",
+                  "    pm.expect(json.namaPelanggan).to.eql('Rina Marlina');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar Pelanggan (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pelanggan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pelanggan"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail Pelanggan (GET by ID)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pelanggan/{{pelangganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pelanggan",
+                "{{pelangganId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah Pelanggan (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pelanggan/{{pelangganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pelanggan",
+                "{{pelangganId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"namaPelanggan\": \"Rina Marlina\",\n  \"alamat\": \"Jl. Braga No. 8, Bandung\",\n  \"noTelepon\": \"087712345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Alamat terupdate', function () {",
+                  "    pm.expect(pm.response.json().alamat).to.eql('Jl. Braga No. 8, Bandung');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pelanggan Tidak Valid (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pelanggan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pelanggan"
+              ]
+            },
+            "description": "Nomor telepon tidak valid harus ditolak dengan HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"namaPelanggan\": \"Pelanggan Salah\",\n  \"alamat\": \"Jl. Contoh No. 1\",\n  \"noTelepon\": \"abc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error pada field noTelepon', function () {",
+                  "    pm.expect(pm.response.json().errors).to.have.property('noTelepon');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Master Data - Karyawan",
+      "description": "CRUD tabel Karyawan.",
+      "item": [
+        {
+          "name": "Tambah Karyawan (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/karyawan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "karyawan"
+              ]
+            },
+            "description": "Menambah karyawan baru; idKaryawan disimpan ke variabel koleksi.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"namaKaryawan\": \"Slamet Riyadi\",\n  \"jabatan\": \"Staf Gudang\",\n  \"noTelepon\": \"089900112233\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('karyawanId', json.idKaryawan);",
+                  "pm.test('Nama karyawan sesuai', function () {",
+                  "    pm.expect(json.namaKaryawan).to.eql('Slamet Riyadi');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar Karyawan (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/karyawan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "karyawan"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail Karyawan (GET by ID)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/karyawan/{{karyawanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "karyawan",
+                "{{karyawanId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah Karyawan (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/karyawan/{{karyawanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "karyawan",
+                "{{karyawanId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"namaKaryawan\": \"Slamet Riyadi\",\n  \"jabatan\": \"Kepala Gudang\",\n  \"noTelepon\": \"089900112233\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Jabatan terupdate', function () {",
+                  "    pm.expect(pm.response.json().jabatan).to.eql('Kepala Gudang');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Karyawan Tidak Ditemukan (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/karyawan/99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "karyawan",
+                "99999"
+              ]
+            },
+            "description": "ID yang tidak ada harus mengembalikan HTTP 404 dengan format ApiError."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Pesan not found', function () {",
+                  "    pm.expect(pm.response.json().message).to.include('tidak ditemukan');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Transaksi - Penyewaan",
+      "description": "CRUD Penyewaan + aturan bisnis (status mobil, nomor otomatis, total harga).",
+      "item": [
+        {
+          "name": "Tambah Penyewaan (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/penyewaan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "penyewaan"
+              ]
+            },
+            "description": "Membuat penyewaan baru. 3 hari x Rp300.000 = Rp900.000. Status mobil berubah menjadi DISEWA.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobilId\": {{mobilId}},\n  \"pelangganId\": {{pelangganId}},\n  \"karyawanId\": {{karyawanId}},\n  \"tanggalSewa\": \"{{tanggalSewa}}\",\n  \"tanggalRencanaKembali\": \"{{tanggalRencanaKembali}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('penyewaanId', json.idPenyewaan);",
+                  "pm.test('Nomor penyewaan otomatis berawalan SVY-', function () {",
+                  "    pm.expect(json.nomorPenyewaan).to.match(/^SVY-\\d{8}-\\d{4}$/);",
+                  "});",
+                  "pm.test('Total harga = 3 hari x 300000', function () {",
+                  "    pm.expect(json.totalHarga).to.eql(900000);",
+                  "    pm.expect(json.jumlahHari).to.eql(3);",
+                  "});",
+                  "pm.test('Belum dikembalikan', function () {",
+                  "    pm.expect(json.sudahDikembalikan).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar Penyewaan (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/penyewaan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "penyewaan"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response berupa array', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail Penyewaan (GET by ID)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/penyewaan/{{penyewaanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "penyewaan",
+                "{{penyewaanId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah Penyewaan (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/penyewaan/{{penyewaanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "penyewaan",
+                "{{penyewaanId}}"
+              ]
+            },
+            "description": "Memperpanjang tanggal rencana kembali menjadi 4 hari; total harga harus dihitung ulang menjadi Rp1.200.000.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobilId\": {{mobilId}},\n  \"pelangganId\": {{pelangganId}},\n  \"karyawanId\": {{karyawanId}},\n  \"tanggalSewa\": \"{{tanggalSewa}}\",\n  \"tanggalRencanaKembali\": \"{{tanggalRencanaKembaliBaru}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Total harga dihitung ulang = 4 hari x 300000', function () {",
+                  "    pm.expect(pm.response.json().totalHarga).to.eql(1200000);",
+                  "    pm.expect(pm.response.json().jumlahHari).to.eql(4);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sewa Mobil yang Sama (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/penyewaan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "penyewaan"
+              ]
+            },
+            "description": "Mobil berstatus DISEWA tidak boleh disewakan lagi -> HTTP 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobilId\": {{mobilId}},\n  \"pelangganId\": {{pelangganId}},\n  \"karyawanId\": {{karyawanId}},\n  \"tanggalSewa\": \"{{tanggalSewa}}\",\n  \"tanggalRencanaKembali\": \"{{tanggalRencanaKembali}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409 Conflict', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Pesan mobil tidak tersedia', function () {",
+                  "    pm.expect(pm.response.json().message).to.include('tidak dapat disewakan');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Penyewaan Tanggal Tidak Valid (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/penyewaan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "penyewaan"
+              ]
+            },
+            "description": "Tanggal rencana kembali harus setelah tanggal sewa -> HTTP 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobilId\": 3,\n  \"pelangganId\": 1,\n  \"karyawanId\": 1,\n  \"tanggalSewa\": \"{{tanggalSewa}}\",\n  \"tanggalRencanaKembali\": \"{{tanggalSewa}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409 Conflict', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Pesan tanggal tidak valid', function () {",
+                  "    pm.expect(pm.response.json().message).to.include('harus setelah tanggal sewa');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Penyewaan Mobil Tidak Ditemukan (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/penyewaan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "penyewaan"
+              ]
+            },
+            "description": "mobilId yang tidak ada -> HTTP 404.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobilId\": 99999,\n  \"pelangganId\": 1,\n  \"karyawanId\": 1,\n  \"tanggalSewa\": \"{{tanggalSewa}}\",\n  \"tanggalRencanaKembali\": \"{{tanggalRencanaKembali}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Transaksi - Pengembalian",
+      "description": "CRUD Pengembalian + perubahan status mobil otomatis.",
+      "item": [
+        {
+          "name": "Tambah Pengembalian (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pengembalian",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pengembalian"
+              ]
+            },
+            "description": "Mencatat pengembalian dengan kondisi RUSAK_RINGAN; status mobil menjadi PERAWATAN.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"penyewaanId\": {{penyewaanId}},\n  \"tanggalKembali\": \"{{tanggalKembali}}\",\n  \"kondisiMobil\": \"RUSAK_RINGAN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('pengembalianId', json.idPengembalian);",
+                  "pm.test('Nomor pengembalian otomatis berawalan PGB-', function () {",
+                  "    pm.expect(json.nomorPengembalian).to.match(/^PGB-\\d{8}-\\d{4}$/);",
+                  "});",
+                  "pm.test('Kondisi mobil Rusak Ringan', function () {",
+                  "    pm.expect(json.kondisiMobil).to.eql('RUSAK_RINGAN');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar Pengembalian (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pengembalian",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pengembalian"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail Pengembalian (GET by ID)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pengembalian/{{pengembalianId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pengembalian",
+                "{{pengembalianId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah Pengembalian (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pengembalian/{{pengembalianId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pengembalian",
+                "{{pengembalianId}}"
+              ]
+            },
+            "description": "Kondisi diubah menjadi BAIK; status mobil kembali TERSEDIA.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"penyewaanId\": {{penyewaanId}},\n  \"tanggalKembali\": \"{{tanggalKembali}}\",\n  \"kondisiMobil\": \"BAIK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Kondisi mobil Baik', function () {",
+                  "    pm.expect(pm.response.json().kondisiMobil).to.eql('BAIK');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pengembalian Duplikat (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pengembalian",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pengembalian"
+              ]
+            },
+            "description": "Satu penyewaan hanya boleh punya satu pengembalian -> HTTP 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"penyewaanId\": {{penyewaanId}},\n  \"tanggalKembali\": \"{{tanggalKembali}}\",\n  \"kondisiMobil\": \"BAIK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409 Conflict', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Pesan sudah memiliki pengembalian', function () {",
+                  "    pm.expect(pm.response.json().message).to.include('sudah memiliki data pengembalian');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cek Status Mobil Setelah Pengembalian (TERSEDIA)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobil/{{mobilId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobil",
+                "{{mobilId}}"
+              ]
+            },
+            "description": "Setelah kondisi mobil BAIK, status mobil harus TERSEDIA."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Status mobil TERSEDIA', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('TERSEDIA');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus Pengembalian (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pengembalian/{{pengembalianId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pengembalian",
+                "{{pengembalianId}}"
+              ]
+            },
+            "description": "Menghapus pengembalian -> status mobil kembali DISEWA."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Penyelesaian & Pembersihan Data Uji",
+      "description": "Memastikan status mobil berubah konsisten lalu menghapus data uji agar database bersih kembali.",
+      "item": [
+        {
+          "name": "Status Mobil Setelah Hapus Pengembalian (DISEWA)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobil/{{mobilId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobil",
+                "{{mobilId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Status mobil kembali DISEWA', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('DISEWA');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus Penyewaan (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/penyewaan/{{penyewaanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "penyewaan",
+                "{{penyewaanId}}"
+              ]
+            },
+            "description": "Menghapus penyewaan (pembatalan) -> status mobil kembali TERSEDIA."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Status Mobil Setelah Hapus Penyewaan (TERSEDIA)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobil/{{mobilId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobil",
+                "{{mobilId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Status mobil TERSEDIA', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('TERSEDIA');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus Mobil (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobil/{{mobilId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobil",
+                "{{mobilId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus Pelanggan (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pelanggan/{{pelangganId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pelanggan",
+                "{{pelangganId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus Karyawan (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/karyawan/{{karyawanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "karyawan",
+                "{{karyawanId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mobil Sudah Terhapus (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobil/{{mobilId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobil",
+                "{{mobilId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ringkasan Dashboard Akhir (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "summary"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "mobilId",
+      "value": ""
+    },
+    {
+      "key": "pelangganId",
+      "value": ""
+    },
+    {
+      "key": "karyawanId",
+      "value": ""
+    },
+    {
+      "key": "penyewaanId",
+      "value": ""
+    },
+    {
+      "key": "pengembalianId",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Tanggal transaksi dinamis relatif terhadap hari ini",
+          "const now = new Date();",
+          "const fmt = (d) => d.toISOString().slice(0, 10);",
+          "const addDays = (n) => { const d = new Date(now); d.setDate(d.getDate() + n); return d; };",
+          "",
+          "pm.collectionVariables.set('tanggalSewa', fmt(addDays(1)));",
+          "pm.collectionVariables.set('tanggalRencanaKembali', fmt(addDays(4)));",
+          "pm.collectionVariables.set('tanggalRencanaKembaliBaru', fmt(addDays(5)));",
+          "pm.collectionVariables.set('tanggalKembali', fmt(addDays(3)));"
+        ]
+      }
+    }
+  ]
+}

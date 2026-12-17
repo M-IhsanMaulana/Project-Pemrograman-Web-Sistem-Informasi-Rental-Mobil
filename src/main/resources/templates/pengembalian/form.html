@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(${editMode} ? 'Edit Pengembalian' : 'Catat Pengembalian')}"></head>
+<body>
+
+<aside th:replace="~{layout/base :: sidebar('pengembalian')}"></aside>
+
+<div class="main-content">
+    <header th:replace="~{layout/base :: topbar(${editMode} ? 'Edit Data Pengembalian' : 'Catat Pengembalian', 'Pilih penyewaan yang akan dikembalikan')}"></header>
+
+    <main class="content">
+        <div class="row justify-content-center">
+            <div class="col-lg-9 col-xl-8">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">
+                                <i class="bi bi-arrow-return-left text-primary me-2"></i>
+                                <span th:text="${editMode} ? 'Form Edit Pengembalian' : 'Form Pengembalian Mobil'">Form Pengembalian</span>
+                            </h2>
+                            <div class="panel-subtitle">Nomor pengembalian dibuat otomatis oleh sistem</div>
+                        </div>
+                        <a th:href="@{/pengembalian}" class="btn btn-light">
+                            <i class="bi bi-arrow-left me-1"></i>Kembali
+                        </a>
+                    </div>
+
+                    <form class="form-panel" th:action="${editMode} ? @{/pengembalian/update} : @{/pengembalian/simpan}"
+                          th:object="${pengembalianForm}" method="post" novalidate>
+
+                        <input type="hidden" th:field="*{idPengembalian}" th:if="${editMode}">
+
+                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                            <div th:each="err : ${#fields.globalErrors()}">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${err}">Error</span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="penyewaanId">Penyewaan yang Dikembalikan</label>
+                                <select id="penyewaanId" class="form-select"
+                                        th:field="*{penyewaanId}"
+                                        th:classappend="${#fields.hasErrors('penyewaanId')} ? 'is-invalid'">
+                                    <option value="">-- Pilih Penyewaan yang Belum Dikembalikan --</option>
+                                    <option th:each="p : ${penyewaanList}"
+                                            th:value="${p.idPenyewaan}"
+                                            th:text="|${p.nomorPenyewaan} - ${p.namaPelanggan} (${p.namaMobil})|">
+                                        SVY-20261217-0001 - Budi Santoso (Honda HR-V)
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{penyewaanId}">Error</div>
+                                <div class="form-text">Hanya penyewaan yang belum dikembalikan yang muncul di pilihan.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="tanggalKembali">Tanggal Kembali</label>
+                                <input type="date" id="tanggalKembali" class="form-control"
+                                       th:field="*{tanggalKembali}"
+                                       th:classappend="${#fields.hasErrors('tanggalKembali')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{tanggalKembali}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="kondisiMobil">Kondisi Mobil</label>
+                                <select id="kondisiMobil" class="form-select"
+                                        th:field="*{kondisiMobil}"
+                                        th:classappend="${#fields.hasErrors('kondisiMobil')} ? 'is-invalid'">
+                                    <option value="BAIK">Baik</option>
+                                    <option value="RUSAK_RINGAN">Rusak Ringan</option>
+                                    <option value="RUSAK_BERAT">Rusak Berat</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{kondisiMobil}">Error</div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-hint">
+                                    <i class="bi bi-info-circle me-1 text-primary"></i>
+                                    Jika kondisi mobil <strong>Baik</strong>, status mobil kembali menjadi <strong>Tersedia</strong>.
+                                    Jika kondisi <strong>Rusak Ringan / Rusak Berat</strong>, status mobil berubah menjadi
+                                    <strong>Perawatan</strong>. Nomor pengembalian dibuat otomatis dengan format
+                                    <strong>PGB-yyyyMMdd-0001</strong>.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-1"></i>
+                                <span th:text="${editMode} ? 'Simpan Perubahan' : 'Simpan Pengembalian'">Simpan</span>
+                            </button>
+                            <a th:href="@{/pengembalian}" class="btn btn-light">Batal</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

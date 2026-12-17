@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(${editMode} ? 'Edit Penyewaan' : 'Tambah Penyewaan')}"></head>
+<body>
+
+<aside th:replace="~{layout/base :: sidebar('penyewaan')}"></aside>
+
+<div class="main-content">
+    <header th:replace="~{layout/base :: topbar(${editMode} ? 'Edit Data Penyewaan' : 'Tambah Penyewaan', 'Pilih data master melalui dropdown yang tersedia')}"></header>
+
+    <main class="content">
+        <div class="row justify-content-center">
+            <div class="col-lg-9 col-xl-8">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">
+                                <i class="bi bi-file-earmark-text-fill text-primary me-2"></i>
+                                <span th:text="${editMode} ? 'Form Edit Penyewaan' : 'Form Tambah Penyewaan'">Form Penyewaan</span>
+                            </h2>
+                            <div class="panel-subtitle">
+                                Nomor penyewaan dan total harga dihitung otomatis oleh sistem
+                            </div>
+                        </div>
+                        <a th:href="@{/penyewaan}" class="btn btn-light">
+                            <i class="bi bi-arrow-left me-1"></i>Kembali
+                        </a>
+                    </div>
+
+                    <form class="form-panel" th:action="${editMode} ? @{/penyewaan/update} : @{/penyewaan/simpan}"
+                          th:object="${penyewaanForm}" method="post" novalidate>
+
+                        <input type="hidden" th:field="*{idPenyewaan}" th:if="${editMode}">
+
+                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                            <div th:each="err : ${#fields.globalErrors()}">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${err}">Error</span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="mobilId">Mobil yang Disewa</label>
+                                <select id="mobilId" class="form-select"
+                                        th:field="*{mobilId}"
+                                        th:classappend="${#fields.hasErrors('mobilId')} ? 'is-invalid'">
+                                    <option value="">-- Pilih Mobil Tersedia --</option>
+                                    <option th:each="m : ${mobilList}"
+                                            th:value="${m.idMobil}"
+                                            th:attr="data-harga=${m.hargaSewa}"
+                                            th:text="|${m.namaMobil} (${m.nomorPolisi}) - Rp ${#numbers.formatDecimal(m.hargaSewa, 1, 'POINT', 0, 'COMMA')}/hari|">
+                                        Toyota Avanza (B 1234 XYZ) - Rp 350.000/hari
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{mobilId}">Error</div>
+                                <div class="form-text">Hanya mobil berstatus <strong>Tersedia</strong> yang muncul di pilihan.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="pelangganId">Pelanggan</label>
+                                <select id="pelangganId" class="form-select"
+                                        th:field="*{pelangganId}"
+                                        th:classappend="${#fields.hasErrors('pelangganId')} ? 'is-invalid'">
+                                    <option value="">-- Pilih Pelanggan --</option>
+                                    <option th:each="p : ${pelangganList}"
+                                            th:value="${p.idPelanggan}"
+                                            th:text="|${p.namaPelanggan} - ${p.noTelepon}|">
+                                        Budi Santoso - 081234567890
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{pelangganId}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="karyawanId">Karyawan yang Melayani</label>
+                                <select id="karyawanId" class="form-select"
+                                        th:field="*{karyawanId}"
+                                        th:classappend="${#fields.hasErrors('karyawanId')} ? 'is-invalid'">
+                                    <option value="">-- Pilih Karyawan --</option>
+                                    <option th:each="k : ${karyawanList}"
+                                            th:value="${k.idKaryawan}"
+                                            th:text="|${k.namaKaryawan} - ${k.jabatan}|">
+                                        Maya Sari - Staf Administrasi
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{karyawanId}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="tanggalSewa">Tanggal Sewa</label>
+                                <input type="date" id="tanggalSewa" class="form-control"
+                                       th:field="*{tanggalSewa}"
+                                       th:classappend="${#fields.hasErrors('tanggalSewa')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{tanggalSewa}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="tanggalRencanaKembali">Tanggal Rencana Kembali</label>
+                                <input type="date" id="tanggalRencanaKembali" class="form-control"
+                                       th:field="*{tanggalRencanaKembali}"
+                                       th:classappend="${#fields.hasErrors('tanggalRencanaKembali')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{tanggalRencanaKembali}">Error</div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="estimate-box">
+                                    <div>
+                                        <div class="estimate-label">Estimasi Total Harga</div>
+                                        <div class="small text-muted" id="estimasiHari">Pilih mobil dan tanggal terlebih dahulu</div>
+                                    </div>
+                                    <div class="estimate-value" id="estimasiTotal">Rp 0</div>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-hint">
+                                    <i class="bi bi-info-circle me-1 text-primary"></i>
+                                    Total harga = harga sewa per hari &times; jumlah hari.
+                                    Setelah disimpan, status mobil otomatis berubah menjadi <strong>Disewa</strong>.
+                                    Nomor penyewaan dibuat otomatis dengan format <strong>SVY-yyyyMMdd-0001</strong>.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-1"></i>
+                                <span th:text="${editMode} ? 'Simpan Perubahan' : 'Simpan Penyewaan'">Simpan</span>
+                            </button>
+                            <a th:href="@{/penyewaan}" class="btn btn-light">Batal</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

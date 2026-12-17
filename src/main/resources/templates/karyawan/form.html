@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(${editMode} ? 'Edit Karyawan' : 'Tambah Karyawan')}"></head>
+<body>
+
+<aside th:replace="~{layout/base :: sidebar('karyawan')}"></aside>
+
+<div class="main-content">
+    <header th:replace="~{layout/base :: topbar(${editMode} ? 'Edit Data Karyawan' : 'Tambah Karyawan', 'Lengkapi formulir data karyawan')}"></header>
+
+    <main class="content">
+        <div class="row justify-content-center">
+            <div class="col-lg-9 col-xl-7">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">
+                                <i class="bi bi-person-badge-fill text-primary me-2"></i>
+                                <span th:text="${editMode} ? 'Form Edit Karyawan' : 'Form Tambah Karyawan'">Form Karyawan</span>
+                            </h2>
+                            <div class="panel-subtitle">Karyawan yang melayani transaksi penyewaan</div>
+                        </div>
+                        <a th:href="@{/karyawan}" class="btn btn-light">
+                            <i class="bi bi-arrow-left me-1"></i>Kembali
+                        </a>
+                    </div>
+
+                    <form class="form-panel" th:action="${editMode} ? @{/karyawan/update} : @{/karyawan/simpan}"
+                          th:object="${karyawanForm}" method="post" novalidate>
+
+                        <input type="hidden" th:field="*{idKaryawan}" th:if="${editMode}">
+
+                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                            <div th:each="err : ${#fields.globalErrors()}">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${err}">Error</span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="namaKaryawan">Nama Karyawan</label>
+                                <input type="text" id="namaKaryawan" class="form-control"
+                                       th:field="*{namaKaryawan}"
+                                       th:classappend="${#fields.hasErrors('namaKaryawan')} ? 'is-invalid'"
+                                       placeholder="Contoh: Rudi Hartono">
+                                <div class="invalid-feedback" th:errors="*{namaKaryawan}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="jabatan">Jabatan</label>
+                                <input type="text" id="jabatan" class="form-control"
+                                       th:field="*{jabatan}"
+                                       th:classappend="${#fields.hasErrors('jabatan')} ? 'is-invalid'"
+                                       placeholder="Contoh: Staf Administrasi">
+                                <div class="invalid-feedback" th:errors="*{jabatan}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="noTelepon">No. Telepon</label>
+                                <input type="tel" id="noTelepon" class="form-control"
+                                       th:field="*{noTelepon}"
+                                       th:classappend="${#fields.hasErrors('noTelepon')} ? 'is-invalid'"
+                                       placeholder="Contoh: 081111222333">
+                                <div class="invalid-feedback" th:errors="*{noTelepon}">Error</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-1"></i>
+                                <span th:text="${editMode} ? 'Simpan Perubahan' : 'Simpan Karyawan'">Simpan</span>
+                            </button>
+                            <a th:href="@{/karyawan}" class="btn btn-light">Batal</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

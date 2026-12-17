@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Data Pelanggan')}"></head>
+<body>
+
+<aside th:replace="~{layout/base :: sidebar('pelanggan')}"></aside>
+
+<div class="main-content">
+    <header th:replace="~{layout/base :: topbar('Data Pelanggan', 'Kelola master data pelanggan rental')}"></header>
+
+    <main class="content">
+        <div th:replace="~{layout/base :: alerts}"></div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title"><i class="bi bi-people-fill text-primary me-2"></i>Daftar Pelanggan</h2>
+                    <div class="panel-subtitle" th:text="|${#lists.size(pelangganList)} pelanggan terdaftar|">0 pelanggan</div>
+                </div>
+                <a th:href="@{/pelanggan/tambah}" class="btn btn-primary btn-add">
+                    <i class="bi bi-plus-lg me-1"></i>Tambah Pelanggan
+                </a>
+            </div>
+            <div class="table-wrap">
+                <table class="table-app">
+                    <thead>
+                    <tr>
+                        <th style="width: 60px;">No</th>
+                        <th>Nama Pelanggan</th>
+                        <th>Alamat</th>
+                        <th>No. Telepon</th>
+                        <th class="text-center" style="width: 120px;">Aksi</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p, stat : ${pelangganList}">
+                        <td th:text="${stat.count}">1</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="d-inline-grid place-items-center rounded-circle bg-soft-blue fw-bold"
+                                      style="width: 34px; height: 34px; display: inline-grid; place-items: center;"
+                                      th:text="${#strings.substring(p.namaPelanggan, 0, 1)}">B</span>
+                                <span class="fw-semibold" th:text="${p.namaPelanggan}">Budi Santoso</span>
+                            </div>
+                        </td>
+                        <td th:text="${p.alamat}">Jl. Merdeka No. 10, Jakarta</td>
+                        <td th:text="${p.noTelepon}">081234567890</td>
+                        <td class="text-center">
+                            <div class="d-inline-flex gap-1">
+                                <a th:href="@{/pelanggan/edit/{id}(id=${p.idPelanggan})}" class="btn btn-sm btn-icon btn-soft-primary" title="Edit">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-icon btn-soft-danger" title="Hapus"
+                                        data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                        th:attr="data-delete-url=@{/pelanggan/hapus/{id}(id=${p.idPelanggan})},data-delete-name=${p.namaPelanggan}">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pelangganList)}">
+                        <td colspan="5" class="empty-state">
+                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                            Belum ada data pelanggan. Klik <strong>Tambah Pelanggan</strong> untuk menambahkan.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{layout/base :: deleteModal}"></div>
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>
