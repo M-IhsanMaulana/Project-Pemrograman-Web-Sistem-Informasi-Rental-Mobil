@@ -273,7 +273,7 @@ spring.datasource.username=root
 spring.datasource.password=YOUR_MYSQL_PASSWORD
 ```
 
-> **Penting:** Ganti `YOUR_MYSQL_PASSWORD` dengan password MySQL masing-masing. Jangan mengunggah password asli ke GitHub.
+> **Penting:** Ganti `YOUR_MYSQL_PASSWORD` dengan password MySQL masing-masing.
 
 ### 3.3 Menjalankan Melalui Eclipse IDE
 
